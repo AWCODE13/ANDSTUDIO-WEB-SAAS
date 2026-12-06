@@ -11,16 +11,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Temuan #16, #19, #20: allowedDevOrigins hanya di development
   allowedDevOrigins: isDev
-    ? ["100.81.255.49", "localhost", "127.0.0.1", "100.83.250.52", "*.ngrok-free.app"]
+    ? ["localhost", "127.0.0.1", "*.ngrok-free.app"]
     : [],
   images: {
     // Host lokal API Laravel (foto paket disimpan di storage/public)
     remotePatterns: [
       { protocol: "http" as const, hostname: "localhost", port: "8000", pathname: "/**" },
       { protocol: "http" as const, hostname: "127.0.0.1", port: "8000", pathname: "/**" },
-      ...(isDev
-        ? [{ protocol: "http" as const, hostname: "100.81.255.49", port: "8000", pathname: "/**" }]
-        : []),
       // Tunneling ngrok (domain acak tiap kali tunnel dibuat)
       { protocol: "https" as const, hostname: "*.ngrok-free.app", pathname: "/**" },
       { protocol: "https" as const, hostname: "*.ngrok.io", pathname: "/**" },
@@ -45,7 +42,7 @@ const nextConfig: NextConfig = {
         { source: "/logout", destination: "http://127.0.0.1:8000/logout" },
         { source: "/notifications/:path*", destination: "http://127.0.0.1:8000/notifications/:path*" },
         // API → Laravel
-        { source: "/api/:path*", destination: "http://100.81.255.49:8000/api/:path*" },
+        { source: "/api/:path*", destination: "http://127.0.0.1:8000/api/:path*" },
         // Static files → Laravel
         { source: "/storage/:path*", destination: "http://127.0.0.1:8000/storage/:path*" },
         { source: "/build/:path*", destination: "http://127.0.0.1:8000/build/:path*" },
@@ -84,7 +81,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'; " +
               // Temuan #19: IP internal hanya di CSP dev; production pakai apiOrigin dari env
               `img-src 'self' data: https: blob:${isDev ? " http:" : ""} ${apiOrigin}; ` +
-              `connect-src 'self' https://app.sandbox.midtrans.com https://api.midtrans.com${isDev ? " http://localhost:* http://127.0.0.1:* http://100.81.255.49:* ws: wss:" : ""} ${apiOrigin}; ` +
+              `connect-src 'self' https://app.sandbox.midtrans.com https://api.midtrans.com${isDev ? " http://localhost:* http://127.0.0.1:* ws: wss:" : ""} ${apiOrigin}; ` +
               "font-src 'self' data: https://fonts.gstatic.com; " +
               "frame-src 'self' https://app.sandbox.midtrans.com; " +
               "base-uri 'self'; " +

@@ -177,9 +177,9 @@ npm run build
 
 | Variabel | Contoh | Keterangan |
 |----------|--------|------------|
-| `APP_URL` | `http://100.81.255.49:8000` | URL backend Laravel |
-| `NEXT_PUBLIC_API_URL` | `http://100.81.255.49:8000/api` | Endpoint API untuk frontend |
-| `NEXT_PUBLIC_APP_URL` | `http://100.81.255.49:8000` | Origin aplikasi utama |
+| `APP_URL` | `http://localhost:8000` | URL backend Laravel |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api` | Endpoint API untuk frontend |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:8000` | Origin aplikasi utama |
 | `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | `SB-Mid-client-xxxx` | Client key Midtrans Sandbox |
 | `DB_DATABASE` | `fotosync_saas` | Nama database |
 | `SESSION_DRIVER` | `database` | Driver session Laravel |
