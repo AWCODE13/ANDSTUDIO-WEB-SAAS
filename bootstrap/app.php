@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->trustProxies(at: '*');
+
         // CSRF protection enabled for all API mutating routes.
         // Exception: only external webhook (no browser session).
         $middleware->validateCsrfTokens(except: [
