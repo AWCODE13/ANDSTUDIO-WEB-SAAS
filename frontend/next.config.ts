@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
+const backendOrigin = (
+  process.env.BACKEND_URL || (isDev ? "http://127.0.0.1:8000" : "")
+).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -22,6 +25,7 @@ const nextConfig: NextConfig = {
       { protocol: "https" as const, hostname: "*.ngrok-free.app", pathname: "/**" },
       { protocol: "https" as const, hostname: "*.ngrok.io", pathname: "/**" },
       { protocol: "https" as const, hostname: "*.ngrok.app", pathname: "/**" },
+      { protocol: "https" as const, hostname: "*.up.railway.app", pathname: "/**" },
     ],
     // Domain lokal biasanya tanpa optimasi server Next, biarkan file asli dimuat
     unoptimized: true,
@@ -29,23 +33,24 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: isDev,
     qualities: [75],
   },
-  // Temuan #20: rewrites ke IP internal hanya di development
+  // Rewrites ke backend Laravel (dev: 127.0.0.1:8000, prod: BACKEND_URL)
   rewrites: async () => {
-    if (!isDev) return { beforeFiles: [] };
+    if (!backendOrigin) return { beforeFiles: [] };
     return {
       beforeFiles: [
         // Admin routes → Laravel
-        { source: "/app/:path*", destination: "http://127.0.0.1:8000/app/:path*" },
-        { source: "/login", destination: "http://127.0.0.1:8000/login" },
-        { source: "/register", destination: "http://127.0.0.1:8000/register" },
-        { source: "/forgot-password", destination: "http://127.0.0.1:8000/forgot-password" },
-        { source: "/logout", destination: "http://127.0.0.1:8000/logout" },
-        { source: "/notifications/:path*", destination: "http://127.0.0.1:8000/notifications/:path*" },
-        // API → Laravel
-        { source: "/api/:path*", destination: "http://127.0.0.1:8000/api/:path*" },
+        { source: "/app/:path*", destination: `${backendOrigin}/app/:path*` },
+        { source: "/login", destination: `${backendOrigin}/login` },
+        { source: "/register", destination: `${backendOrigin}/register` },
+        { source: "/forgot-password", destination: `${backendOrigin}/forgot-password` },
+        { source: "/logout", destination: `${backendOrigin}/logout` },
+        { source: "/notifications/:path*", destination: `${backendOrigin}/notifications/:path*` },
+        // Sanctum CSRF & API → Laravel
+        { source: "/sanctum/:path*", destination: `${backendOrigin}/sanctum/:path*` },
+        { source: "/api/:path*", destination: `${backendOrigin}/api/:path*` },
         // Static files → Laravel
-        { source: "/storage/:path*", destination: "http://127.0.0.1:8000/storage/:path*" },
-        { source: "/build/:path*", destination: "http://127.0.0.1:8000/build/:path*" },
+        { source: "/storage/:path*", destination: `${backendOrigin}/storage/:path*` },
+        { source: "/build/:path*", destination: `${backendOrigin}/build/:path*` },
       ],
     };
   },
@@ -60,13 +65,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const apiOrigin = process.env.NEXT_PUBLIC_API_URL
-      ? (() => {
-          try {
-            return new URL(process.env.NEXT_PUBLIC_API_URL).origin;
-          } catch {
-            return "http://localhost:8000";
-          }
-        })()
+      ? process.env.NEXT_PUBLIC_API_URL.startsWith("/")
+        ? ""
+        : (() => {
+            try {
+              return new URL(process.env.NEXT_PUBLIC_API_URL).origin;
+            } catch {
+              return "http://localhost:8000";
+            }
+          })()
       : "http://localhost:8000";
 
     return [

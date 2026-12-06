@@ -48,6 +48,9 @@ export function getTenantSubdomain(): string | null {
  * Origin API (tanpa path /api) dipakai untuk membangun URL file statis.
  */
 export function getApiOrigin(): string {
+  if (API_URL.startsWith("/")) {
+    return typeof window !== "undefined" ? window.location.origin : "";
+  }
   try {
     return new URL(API_URL).origin;
   } catch {
