@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Temuan #16, #19, #20: allowedDevOrigins hanya di development
   allowedDevOrigins: isDev
-    ? ["100.81.255.49", "localhost", "127.0.0.1", "100.83.250.52"]
+    ? ["100.81.255.49", "localhost", "127.0.0.1", "100.83.250.52", "*.ngrok-free.app"]
     : [],
   images: {
     // Host lokal API Laravel (foto paket disimpan di storage/public)
@@ -38,17 +38,17 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         // Admin routes → Laravel
-        { source: "/app/:path*", destination: "http://192.168.18.201:8000/app/:path*" },
-        { source: "/login", destination: "http://192.168.18.201:8000/login" },
-        { source: "/register", destination: "http://192.168.18.201:8000/register" },
-        { source: "/forgot-password", destination: "http://192.168.18.201:8000/forgot-password" },
-        { source: "/logout", destination: "http://192.168.18.201:8000/logout" },
-        { source: "/notifications/:path*", destination: "http://192.168.18.201:8000/notifications/:path*" },
+        { source: "/app/:path*", destination: "http://127.0.0.1:8000/app/:path*" },
+        { source: "/login", destination: "http://127.0.0.1:8000/login" },
+        { source: "/register", destination: "http://127.0.0.1:8000/register" },
+        { source: "/forgot-password", destination: "http://127.0.0.1:8000/forgot-password" },
+        { source: "/logout", destination: "http://127.0.0.1:8000/logout" },
+        { source: "/notifications/:path*", destination: "http://127.0.0.1:8000/notifications/:path*" },
         // API → Laravel
         { source: "/api/:path*", destination: "http://100.81.255.49:8000/api/:path*" },
         // Static files → Laravel
-        { source: "/storage/:path*", destination: "http://192.168.18.201:8000/storage/:path*" },
-        { source: "/build/:path*", destination: "http://192.168.18.201:8000/build/:path*" },
+        { source: "/storage/:path*", destination: "http://127.0.0.1:8000/storage/:path*" },
+        { source: "/build/:path*", destination: "http://127.0.0.1:8000/build/:path*" },
       ],
     };
   },

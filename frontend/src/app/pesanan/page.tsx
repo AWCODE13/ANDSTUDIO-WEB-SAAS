@@ -125,16 +125,16 @@ export default function PesananPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="backdrop-blur-xl bg-white/70 dark:bg-black/30 rounded-3xl border border-white/60 dark:border-white/15 p-7 sm:p-8 shadow-xl"
+          className="backdrop-blur-xl bg-slate-900/70 rounded-3xl border border-white/60 dark:border-white/15 p-7 sm:p-8 shadow-xl"
         >
           <div className="text-center mb-7">
             <div className="w-14 h-14 bg-emerald-500/15 border border-emerald-500/25 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
               <History className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1.5">
+            <h1 className="text-2xl font-bold text-white mb-1.5">
               Cek Pesanan
             </h1>
-            <p className="text-slate-600 dark:text-slate-400 text-sm">
+            <p className="text-slate-400 text-sm">
               Masukkan kode booking, email, atau nomor telepon Anda
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function PesananPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Contoh: FS-ABCD-2110"
                 required
-                className="w-full pl-11 pr-4 py-3.5 border border-black/10 dark:border-white/10 rounded-xl text-sm bg-white/70 dark:bg-black/30 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition placeholder:text-slate-400"
+                className="w-full pl-11 pr-4 py-3.5 border border-white/10 rounded-xl text-sm bg-slate-900/70 text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition placeholder:text-slate-400"
               />
             </div>
 
@@ -190,7 +190,7 @@ export default function PesananPage() {
           <div className="mt-6 pt-5 border-t border-black/5 dark:border-white/10 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-emerald-400 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
             </Link>
@@ -205,7 +205,7 @@ export default function PesananPage() {
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="mt-6 bg-[#0b1220] rounded-3xl border border-white/10 p-6 sm:p-7 shadow-soft"
+            className="mt-6 bg-slate-900/60 backdrop-blur-xl rounded-3xl border border-white/10 p-6 sm:p-7 shadow-soft"
           >
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
@@ -302,7 +302,7 @@ function OrderRow({ order }: { order: any }) {
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="p-4 sm:p-5 bg-[#0b1220] rounded-2xl border border-white/10 hover:border-white/20 hover:bg-[#0b1220]/60 transition-colors"
+      className="p-4 sm:p-5 bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 hover:border-white/20 hover:bg-slate-900/60 backdrop-blur-xl/60 transition-colors"
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">

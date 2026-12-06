@@ -1,4 +1,4 @@
-"use client";
+   "use client";
 
 import { use, useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -235,7 +235,7 @@ export default function OrderView({
 
   if (loading) {
     return (
-      <div className="relative min-h-screen bg-[#fdfbf7] dark:bg-[#110f0e] text-slate-900 dark:text-white overflow-hidden">
+      <div className="relative min-h-screen bg-transparent text-white overflow-hidden">
         <div className="pointer-events-none absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full aurora-tl opacity-60 dark:opacity-30 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full aurora-tr opacity-50 dark:opacity-25 blur-3xl" aria-hidden />
         <Bokeh count={4} />
@@ -253,7 +253,7 @@ export default function OrderView({
   if (error && !order) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center bg-[#0b1220] p-8 rounded-2xl shadow-soft border border-white/10">
+        <div className="max-w-md w-full text-center bg-slate-900/60 backdrop-blur-xl p-8 rounded-2xl shadow-soft border border-white/10">
           <XCircle className="w-12 h-12 text-rose-400 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-white mb-2">
             Pesanan Tidak Ditemukan
@@ -319,18 +319,18 @@ export default function OrderView({
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#fdfbf7] dark:bg-[#110f0e] text-slate-900 dark:text-white transition-all duration-300 overflow-hidden">
+    <div className="relative min-h-screen bg-transparent text-white transition-all duration-300 overflow-hidden">
       <div className="pointer-events-none absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full aurora-tl opacity-60 dark:opacity-30 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full aurora-tr opacity-50 dark:opacity-25 blur-3xl" aria-hidden />
       <Bokeh count={4} />
       <SparkleDeco count={3} />
 
       {/* Navbar halaman */}
-      <div className="relative backdrop-blur-xl bg-white/70 dark:bg-black/30 border-b border-white/60 dark:border-white/15">
+      <div className="relative backdrop-blur-xl bg-slate-900/70 border-b border-white/60 dark:border-white/15">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <Link
             href="/pesanan"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-[#d4af37] transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-400 hover:text-[#d4af37] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Kembali
           </Link>
@@ -338,14 +338,14 @@ export default function OrderView({
             <button
               onClick={() => loadOrder(true)}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-[#d4af37] disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-[#d4af37] disabled:opacity-50 transition"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`}
               />
               Refresh
             </button>
-            <span className="text-sm font-bold text-slate-900 dark:text-white">
+            <span className="text-sm font-bold text-white">
               #{order.booking_code}
             </span>
           </div>
@@ -364,7 +364,7 @@ export default function OrderView({
         )}
 
         {isCanceled && (
-          <div className="p-4 rounded-xl bg-[#0b1220] border border-white/20 text-slate-200 text-sm flex items-start gap-2.5">
+          <div className="p-4 rounded-xl bg-slate-900/60 backdrop-blur-xl border border-white/20 text-slate-200 text-sm flex items-start gap-2.5">
             <XCircle className="w-4.5 h-4.5 mt-0.5 shrink-0" />
             <span>
               Pesanan ini <strong>dibatalkan</strong> karena pembayaran tidak
@@ -378,7 +378,7 @@ export default function OrderView({
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-[#0b1220] rounded-2xl border border-white/10 p-6 shadow-soft"
+          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
         >
           <div className="flex items-start justify-between gap-4 mb-5">
             <div>
@@ -422,7 +422,7 @@ export default function OrderView({
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-[#0b1220] rounded-2xl border border-white/10 p-6 shadow-soft"
+          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
         >
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
@@ -503,7 +503,7 @@ export default function OrderView({
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-[#0b1220] rounded-2xl border border-white/10 p-6 shadow-soft"
+          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
         >
           <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-5">
             Status Pesanan
@@ -518,7 +518,7 @@ export default function OrderView({
                     className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                       item.done
                         ? "bg-emerald-500/100 text-white shadow-[0_6px_16px_-6px_rgba(5,150,105,0.7)]"
-                        : "bg-[#0b1220] text-slate-400"
+                        : "bg-slate-900/60 backdrop-blur-xl text-slate-400"
                     }`}
                   >
                     <item.icon className="w-4 h-4" />
@@ -553,7 +553,7 @@ export default function OrderView({
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-[#0b1220] rounded-2xl border border-white/10 p-6 shadow-soft"
+          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
         >
           <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4">
             Data Pemesan
@@ -593,7 +593,7 @@ export default function OrderView({
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-[#0b1220] rounded-2xl border border-white/10 p-6 shadow-soft"
+          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
         >
           <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4">
             Riwayat Pembayaran
@@ -605,7 +605,7 @@ export default function OrderView({
               {order.payments.map((payment: any) => (
                 <div
                   key={payment.id}
-                  className="flex items-center justify-between p-3.5 bg-[#0b1220] rounded-xl border border-white/10"
+                  className="flex items-center justify-between p-3.5 bg-slate-900/60 backdrop-blur-xl rounded-xl border border-white/10"
                 >
                   <div>
                     <span className="font-bold text-slate-200 uppercase text-[10px]">
@@ -647,7 +647,7 @@ export default function OrderView({
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-[#0b1220] rounded-2xl border-2 border-blue-400/25 p-6 shadow-soft text-center"
+            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border-2 border-blue-400/25 p-6 shadow-soft text-center"
           >
             <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mx-auto mb-3">
               <Wallet className="w-5.5 h-5.5 text-blue-400" />
@@ -697,7 +697,7 @@ export default function OrderView({
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-[#0b1220] rounded-2xl border-2 border-emerald-400/25 p-6 shadow-soft text-center"
+            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border-2 border-emerald-400/25 p-6 shadow-soft text-center"
           >
             <div className="w-12 h-12 bg-emerald-500/15 rounded-xl flex items-center justify-center mx-auto mb-3">
               <Wallet className="w-5.5 h-5.5 text-emerald-400" />
@@ -769,7 +769,7 @@ export default function OrderView({
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#0b1220] rounded-2xl border border-white/10 p-6 shadow-soft"
+            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
           >
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl bg-amber-400/15 flex items-center justify-center shrink-0">
@@ -808,7 +808,7 @@ export default function OrderView({
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#0b1220] rounded-2xl border border-amber-400/25 p-6 shadow-soft"
+            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-amber-400/25 p-6 shadow-soft"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-amber-400/15 flex items-center justify-center shrink-0">
@@ -861,7 +861,7 @@ export default function OrderView({
                   value={reviewContact}
                   onChange={(e) => setReviewContact(e.target.value)}
                   placeholder="contoh: nama@email.com atau 0812xxxx"
-                  className="w-full px-4 py-3 border border-white/10 rounded-xl text-sm bg-[#0b1220] focus:ring-2 focus:ring-amber-300/50 focus:border-amber-300/30 outline-none transition placeholder:text-slate-500"
+                  className="w-full px-4 py-3 border border-white/10 rounded-xl text-sm bg-slate-900/60 backdrop-blur-xl focus:ring-2 focus:ring-amber-300/50 focus:border-amber-300/30 outline-none transition placeholder:text-slate-500"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">
                   Harus sama dengan data yang dipakai saat booking.
@@ -878,7 +878,7 @@ export default function OrderView({
                   rows={3}
                   maxLength={500}
                   placeholder="Ceritakan pengalamanmu di studio ini..."
-                  className="w-full px-4 py-3 border border-white/10 rounded-xl text-sm bg-[#0b1220] focus:ring-2 focus:ring-amber-300/50 focus:border-amber-300/30 outline-none transition placeholder:text-slate-500 resize-none"
+                  className="w-full px-4 py-3 border border-white/10 rounded-xl text-sm bg-slate-900/60 backdrop-blur-xl focus:ring-2 focus:ring-amber-300/50 focus:border-amber-300/30 outline-none transition placeholder:text-slate-500 resize-none"
                 />
               </div>
             </div>

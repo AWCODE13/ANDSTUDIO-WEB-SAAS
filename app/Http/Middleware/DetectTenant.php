@@ -33,6 +33,11 @@ class DetectTenant
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Webhook Midtrans datang dari domain tunnel (ngrok), bukan subdomain tenant.
+        if ($request->is('api/midtrans/*')) {
+            return $next($request);
+        }
+
         // 1. Coba dapatkan subdomain dari header X-Tenant-Subdomain (dikirim frontend Next.js)
         $subdomain = $request->header('X-Tenant-Subdomain');
 

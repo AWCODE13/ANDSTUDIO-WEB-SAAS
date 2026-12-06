@@ -235,6 +235,11 @@ async function fetchAPI<T = unknown>(
   // Initialize CSRF token for mutating requests
   if (isMutating) {
     await initCsrf();
+    // Retry sekali kalau cookie belum ada (init sebelumnya bisa gagal saat server restart)
+    if (!getCsrfTokenFromCookie()) {
+      csrfInitPromise = null;
+      await initCsrf();
+    }
   }
 
   // Prepare headers (FormData dipakai untuk upload file — jangan paksa Content-Type JSON)

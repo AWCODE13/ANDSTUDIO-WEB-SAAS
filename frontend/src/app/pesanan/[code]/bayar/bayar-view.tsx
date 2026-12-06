@@ -99,7 +99,7 @@ export default function BayarView({
   };
 
   return (
-    <div className="relative min-h-screen bg-[#fdfbf7] dark:bg-[#110f0e] text-slate-900 dark:text-white transition-all duration-300 overflow-hidden flex items-center justify-center p-4">
+    <div className="relative min-h-screen bg-transparent text-white transition-all duration-300 overflow-hidden flex items-center justify-center p-4">
       <div className="pointer-events-none absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full aurora-tl opacity-60 dark:opacity-30 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute top-1/2 -right-40 w-[600px] h-[600px] rounded-full aurora-tr opacity-50 dark:opacity-25 blur-3xl" aria-hidden />
       <Bokeh count={5} />
@@ -123,7 +123,7 @@ export default function BayarView({
           initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="backdrop-blur-xl bg-white/70 dark:bg-black/30 rounded-3xl shadow-2xl border border-white/60 dark:border-white/15 p-8 text-center"
+          className="backdrop-blur-xl bg-slate-900/70 rounded-3xl shadow-2xl border border-white/60 dark:border-white/15 p-8 text-center"
         >
           {/* Icon */}
           <motion.div
@@ -135,10 +135,10 @@ export default function BayarView({
             <CreditCard className="w-7 h-7 text-[#8c6e4a] dark:text-[#d4af37]" />
           </motion.div>
 
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-2xl font-bold text-white mb-2">
             Pembayaran Midtrans
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm mb-7">
+          <p className="text-slate-400 text-sm mb-7">
             Selesaikan pembayaran untuk memproses pesanan Anda.
           </p>
 
@@ -150,7 +150,7 @@ export default function BayarView({
               transition={{ delay: 0.2, duration: 0.4 }}
               className="bg-black/5 dark:bg-white/5 border border-[#d4af37]/30 rounded-2xl p-5 mb-6"
             >
-              <span className="text-sm text-slate-600 dark:text-slate-400 block mb-1">
+              <span className="text-sm text-slate-400 block mb-1">
                 Total Pembayaran
               </span>
               <span className="text-3xl font-extrabold text-[#8c6e4a] dark:text-[#d4af37] tabular-nums">
@@ -230,7 +230,7 @@ export default function BayarView({
           </div>
 
           {/* Trust badge */}
-          <div className="mt-6 pt-5 border-t border-black/5 dark:border-white/10 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-6 pt-5 border-t border-black/5 dark:border-white/10 flex items-center justify-center gap-2 text-xs text-slate-400">
             <ShieldCheck className="w-4 h-4 text-[#d4af37]" />
             Pembayaran aman & terverifikasi otomatis oleh Midtrans
           </div>

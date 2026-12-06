@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // CSRF protection enabled for all API mutating routes.
         // Exception: only external webhook (no browser session).
         $middleware->validateCsrfTokens(except: [
+            '/api/midtrans/callback',
             '/midtrans/callback',
         ]);
 
