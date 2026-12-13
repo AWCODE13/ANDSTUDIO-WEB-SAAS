@@ -34,9 +34,11 @@ php artisan optimize:clear
 
 # Penjadwal Laravel (kedaluwarsa booking tiap menit, langganan harian, pengingat WA H-1).
 # Tanpa ini tidak ada tugas terjadwal yang jalan di produksi.
+# Dijalankan sebagai www-data agar file log/cache tetap bisa ditulis Apache.
 (
+  cd /var/www/html
   while true; do
-    php artisan schedule:run --no-interaction >> /proc/1/fd/1 2>&1 || true
+    su -s /bin/sh www-data -c "php artisan schedule:run --no-interaction" || true
     sleep 60
   done
 ) &

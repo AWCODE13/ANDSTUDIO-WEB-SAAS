@@ -297,7 +297,6 @@ class BookingWANotificationService
         $lines[] = $sisa > 0
             ? 'Sisa pembayaran Rp ' . number_format($sisa, 0, ',', '.') . '. Bisa dibayar lewat link di bawah atau di studio.'
             : 'Pembayaran sudah lunas.';
-        $lines[] = 'Mohon datang 10 menit sebelum jadwal.';
         $lines[] = '';
         $lines[] = 'Detail pesanan: ' . self::orderUrl($booking);
 

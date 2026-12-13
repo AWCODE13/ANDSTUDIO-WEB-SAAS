@@ -50,6 +50,8 @@ export default function PesananPage() {
         setError(null);
         return result;
       } catch (err: any) {
+        // Polling diam-diam yang gagal jangan menghapus pesanan yang sudah tampil.
+        if (silent) return [];
         setOrders([]);
         const status = err instanceof ApiError ? err.status : 0;
         setError(
