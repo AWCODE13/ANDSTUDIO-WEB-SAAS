@@ -113,7 +113,7 @@
  @endif
 
  <div class="pt-6 flex gap-3">
- <button type="submit" class="px-6 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] font-bold rounded-xl transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">Simpan Paket</button>
+ <button type="submit" class="px-6 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 font-bold rounded-xl transition-all duration-300 shadow-sm">Simpan Paket</button>
  <a href="{{ route('tenant.packages.index') }}" class="px-6 py-2.5 bg-base-200 text-base-content/80 font-bold rounded-xl hover:bg-base-300 transition">Batal</a>
  </div>
  </form>

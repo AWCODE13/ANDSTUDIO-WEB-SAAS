@@ -9,7 +9,7 @@
  <h1 class="text-xl md:text-2xl font-bold text-base-content">Katalog Paket Foto</h1>
  <p class="text-base-content/60 text-sm mt-1">Kelola layanan dan harga paket studio Anda.</p>
  </div>
- <a href="{{ route('tenant.packages.create') }}" class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] font-semibold rounded-xl transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-center sm:text-left shrink-0">
+ <a href="{{ route('tenant.packages.create') }}" class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 font-semibold rounded-xl transition-all duration-300 shadow-sm text-center sm:text-left shrink-0">
  + Tambah Paket Baru
  </a>
  </div>

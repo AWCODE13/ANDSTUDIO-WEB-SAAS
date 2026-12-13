@@ -49,7 +49,7 @@
  <label class="block text-xs font-bold text-base-content/80 mb-1">Catatan Tambahan (Opsional)</label>
  <textarea name="notes" rows="2" class="w-full px-3 py-2 bg-base-200 border border-base-300 rounded-lg text-sm text-base-content focus:border-primary outline-none"></textarea>
  </div>
- <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] font-bold rounded-xl transition-all duration-300 mt-2 text-sm shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+ <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 font-bold rounded-xl transition-all duration-300 mt-2 text-sm shadow-sm">
  Simpan Pengeluaran
  </button>
  </form>
@@ -141,7 +141,7 @@
  <label class="block text-xs font-bold text-base-content/80 mb-1">Catatan (Opsional)</label>
  <textarea name="notes" rows="2" class="w-full px-3 py-2 bg-base-200 border border-base-300 rounded-lg text-sm text-base-content focus:border-primary outline-none"></textarea>
  </div>
- <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] font-bold rounded-xl transition-all duration-300 text-sm shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+ <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 font-bold rounded-xl transition-all duration-300 text-sm shadow-sm">
  Simpan Pengeluaran
  </button>
  </form>

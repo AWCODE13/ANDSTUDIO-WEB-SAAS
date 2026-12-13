@@ -86,7 +86,7 @@
                                    class="w-full px-3 py-2 min-h-[40px] bg-base-100 border border-base-300 rounded-xl text-xs font-medium text-base-content file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-base-200 file:text-base-content/70 file:text-xs file:font-semibold focus:border-emerald-500 outline-none">
                             <p class="text-[11px] text-base-content/50 mt-1">JPG, PNG, atau PDF. Maks 2MB.</p>
                         </div>
-                        <button type="submit" class="w-full px-4 py-2.5 min-h-[44px] bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm font-semibold rounded-xl transition-all duration-300">
+                        <button type="submit" class="w-full px-4 py-2.5 min-h-[44px] bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border dark:border-white/20 dark:text-white dark:hover:bg-white/20 text-sm font-semibold rounded-xl transition-all duration-300">
                             Tandai Selesai
                         </button>
                     </form>

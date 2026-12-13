@@ -56,7 +56,7 @@
  </select>
  </div>
 
- <button type="submit" class="w-full py-3 min-h-[44px] bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] font-bold rounded-xl transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm flex items-center justify-center gap-2">
+ <button type="submit" class="w-full py-3 min-h-[44px] bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 font-bold rounded-xl transition-all duration-300 shadow-sm text-sm flex items-center justify-center gap-2">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
  Generate Jadwal Otomatis
  </button>

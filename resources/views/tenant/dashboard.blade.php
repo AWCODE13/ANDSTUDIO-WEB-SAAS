@@ -23,6 +23,127 @@
         @endif
     </div>
 
+    {{-- Susunan: yang dicek studio pertama kali ada di atas (jadwal hari ini & aksi cepat), lalu angka, lalu riwayat. --}}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            {{-- Today's Agenda Card --}}
+            <article class="lg:col-span-2 rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
+                <h3 class="text-lg font-bold text-base-content mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    {{ __('tenant_dashboard.today_sessions') }}
+                </h3>
+                @if($todayBookings->isNotEmpty())
+                    <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                        @foreach($todayBookings as $booking)
+                            @php $paymentStatus = $booking->payments->first()?->status ?? 'none'; @endphp
+                            <div class="relative p-3 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 flex items-center justify-center font-bold text-sm uppercase flex-shrink-0">
+                                        {{ substr($booking->customer_name, 0, 2) }}
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="font-semibold text-base-content truncate">{{ $booking->customer_name }}</div>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 flex-shrink-0">
+                                                {{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}
+                                            </span>
+                                        </div>
+                                        <div class="text-sm text-base-content/70 mt-0.5 flex items-center gap-2 flex-wrap">
+                                            <span class="px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary border border-primary/20">{{ $booking->package->name }}</span>
+                                            @if($paymentStatus === 'pending')
+                                                <span class="px-2 py-0.5 rounded-full text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                                                    <svg class="w-2.5 h-2.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                    {{ __('tenant_dashboard.payment_pending') }}
+                                                </span>
+                                            @elseif($paymentStatus === 'verified')
+                                                <span class="px-2 py-0.5 rounded-full text-xs bg-success/10 text-success border border-success/20">{{ __('tenant_dashboard.payment_verified') }}</span>
+                                            @else
+                                                <span class="px-2 py-0.5 rounded-full text-xs bg-base-200 text-base-content/70">{{ __('tenant_dashboard.no_payment') }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                {{-- WhatsApp Quick Action --}}
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $booking->customer_phone) }}?text={{ urlencode('Halo ' . $booking->customer_name . ', ini pengingat sesi pemotretan Anda hari ini pukul ' . substr($booking->start_time, 0, 5) . ' untuk paket ' . $booking->package->name . '. Mohon datang tepat waktu. Terima kasih!') }}"
+                                    target="_blank" rel="noopener noreferrer"
+                                    class="absolute top-3 right-3 p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition opacity-0 group-hover:opacity-100"
+                                    aria-label="Kirim WA ke {{ $booking->customer_name }}"
+                                    title="Kirim WA Pengingat">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.454.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.148-.669-1.611-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.077 4.487.709.306 1.263.489 1.694.625.712.227 1.36.194 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378 9.86 9.86 0 01-.437-.063l-3.927-.724c-.218-.04-.32-.293-.233-.484l.978-2.152c.088-.194.328-.333.577-.333h.663c.329 0 .62.198.76.459l2.08 3.983c.17.325.09.683-.17.883-.263.2-.578.298-.924.298h-.662zm10.418-13.785A12.066 12.066 0 0012 2C6.477 2 2 6.477 2 12c0 2.535.946 4.896 2.553 6.689l-1.595 4.378c-.125.343.187.672.495.587l3.162-.847c2.184-.585 4.147-1.863 5.605-3.704a12.07 12.07 0 002.194-7.627 12.055 12.055 0 00-2.133-4.794z"/></svg>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="text-center py-8">
+                        <svg class="w-12 h-12 mx-auto text-base-content/20 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <p class="text-base-content/60 text-sm">{{ __('tenant_dashboard.no_sessions_today') }}</p>
+                        <a href="{{ route('tenant.booking-slots.index') }}" class="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition">
+                            {{ __('tenant_dashboard.add_slots') }}
+                        </a>
+                    </div>
+                @endif
+            </article>
+        <div class="space-y-6">
+            {{-- Quick Actions Card --}}
+            <article class="rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
+                <h3 class="text-lg font-bold text-base-content mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    {{ __('tenant_dashboard.quick_actions') }}
+                </h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <a href="{{ route('tenant.bookings.create') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
+                        <div class="w-11 h-11 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/20 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                        </div>
+                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_manual_booking') }}</span>
+                    </a>
+                    <a href="{{ route('tenant.withdrawals.index') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
+                        <div class="w-11 h-11 rounded-lg bg-success/10 dark:bg-success/20 flex items-center justify-center text-success group-hover:bg-success/20 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_withdraw') }}</span>
+                    </a>
+                    <a href="{{ route('tenant.booking-slots.index') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
+                        <div class="w-11 h-11 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_slots') }}</span>
+                    </a>
+                    <a href="{{ route('tenant.packages.index') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
+                        <div class="w-11 h-11 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/20 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        </div>
+                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_packages') }}</span>
+                    </a>
+                </div>
+            </article>
+        {{-- Occupancy Mini Card (1/3) --}}
+        <article class="rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
+            <h3 class="text-lg font-bold text-base-content mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                {{ __('tenant_dashboard.occupancy_today') }}
+            </h3>
+            <div class="space-y-3">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-base-content/70">{{ __('tenant_dashboard.occupancy_filled') }}</span>
+                        <span class="font-bold text-base-content">{{ $todaySlotsBooked }} / {{ $todaySlotsTotal }}</span>
+                    </div>
+                    <div class="h-2 bg-base-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="{{ $occupancyPercent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Persentase okupansi studio hari ini">
+                        <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: {{ $occupancyPercent }}%"></div>
+                    </div>
+                    <p class="text-xs text-base-content/50 mt-1 text-right">{{ $occupancyPercent }}% {{ __('tenant_dashboard.occupancy_rate') }}</p>
+                </div>
+                @if($todaySlotsTotal - $todaySlotsBooked > 0)
+                <a href="{{ route('tenant.booking-slots.index') }}" class="block text-center px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold hover:bg-emerald-500/20 transition">
+                    {{ __('tenant_dashboard.occupancy_manage_slots') }}
+                </a>
+                @endif
+            </div>
+        </article>
+        </div>
+    </div>
+
     {{-- =========================================
          TOP GRID — 4 Summary Cards (Solid, Consistent Style)
        ========================================= --}}
@@ -107,113 +228,10 @@
         </article>
     </div>
 
-    {{-- =========================================
-         MID SECTION — Native Trend Summary (No Chart.js) + Occupancy
-       ========================================= --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        {{-- Trend Summary (2/3) --}}
-        <article class="lg:col-span-2 rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
-            @php $totalRevenue7d = $total7DaysRevenue ?? 0; $totalBookings7d = $total7DaysBookings ?? 0; @endphp
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                <h3 class="text-lg font-bold text-base-content">{{ __('tenant_dashboard.chart.title') }}</h3>
-                <div class="flex items-center gap-2 sm:ml-auto">
-                    <span class="px-3 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                        {{ __('tenant_dashboard.chart.revenue') }}: <strong>Rp {{ number_format($totalRevenue7d, 0, ',', '.') }}</strong>
-                    </span>
-                    <span class="px-3 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
-                        {{ __('tenant_dashboard.chart.sessions') }}: <strong>{{ $totalBookings7d }}</strong>
-                    </span>
-                </div>
-            </div>
 
-            {{-- Mini Stat Row --}}
-            <div class="grid grid-cols-3 gap-3 mb-4">
-                <div class="rounded-xl bg-base-200 dark:bg-base-800/50 p-3 text-center">
-                    <div class="text-2xl font-extrabold text-base-content">{{ number_format($totalBookings7d) }}</div>
-                    <div class="text-xs text-base-content/60">{{ __('tenant_dashboard.total_sessions') }}</div>
-                </div>
-                <div class="rounded-xl bg-base-200 dark:bg-base-800/50 p-3 text-center">
-                    <div class="text-2xl font-extrabold text-success">Rp {{ number_format($totalRevenue7d, 0, ',', '.') }}</div>
-                    <div class="text-xs text-base-content/60">{{ __('tenant_dashboard.total_revenue_short') }}</div>
-                </div>
-                <div class="rounded-xl bg-base-200 dark:bg-base-800/50 p-3 text-center">
-                    <div class="text-2xl font-extrabold text-primary">
-                        {{ $totalBookings7d > 0 ? 'Rp ' . number_format($totalRevenue7d / $totalBookings7d, 0, ',', '.') : 'Rp 0' }}
-                    </div>
-                    <div class="text-xs text-base-content/60">{{ __('tenant_dashboard.avg_per_session') }}</div>
-                </div>
-            </div>
-
-            {{-- Daily Trend List with CSS Bars --}}
-            <div class="space-y-2 max-h-64 overflow-y-auto pr-1" role="list" aria-label="Tren harian 14 hari terakhir">
-                @foreach($dailyTrends as $item)
-                    <div class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-base-200/50 dark:hover:bg-base-800/50 transition-colors
-                        {{ $item['is_today'] ? 'bg-emerald-500/5 dark:bg-emerald-500/10 ring-1 ring-emerald-500/20' : '' }}"
-                        role="listitem">
-                        <div class="w-16 shrink-0 text-right">
-                            <div class="font-semibold text-sm text-base-content">{{ $item['label'] }}</div>
-                            <div class="text-xs text-base-content/50">{{ $item['day_name'] }}</div>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="w-20 text-right font-medium text-emerald-600 dark:text-emerald-400"
-                                    title="{{ $item['bookings'] }} {{ __('tenant_dashboard.sessions_short') }}">
-                                    {{ $item['bookings'] }}
-                                </span>
-                                <div class="flex-1 h-3 bg-base-200 dark:bg-base-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow="{{ $item['bookings_percent'] }}" aria-valuemin="0" aria-valuemax="100">
-                                    <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: {{ $item['bookings_percent'] }}%"></div>
-                                </div>
-                                <span class="w-24 text-right font-medium text-primary"
-                                    title="Rp {{ number_format($item['revenue'], 0, ',', '.') }}">
-                                    {{ $item['revenue'] > 0 ? 'Rp ' . number_format($item['revenue'], 0, ',', '.') : '-' }}
-                                </span>
-                                <div class="flex-1 h-3 bg-base-200 dark:bg-base-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow="{{ $item['revenue_percent'] }}" aria-valuemin="0" aria-valuemax="100">
-                                    <div class="h-full bg-primary rounded-full transition-all duration-500" style="width: {{ $item['revenue_percent'] }}%"></div>
-                                </div>
-                            </div>
-                        </div>
-                        @if($item['is_today'])
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex-shrink-0">
-                            {{ __('tenant_dashboard.today_badge') }}
-                        </span>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </article>
-
-        {{-- Occupancy Mini Card (1/3) --}}
-        <article class="rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
-            <h3 class="text-lg font-bold text-base-content mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                {{ __('tenant_dashboard.occupancy_today') }}
-            </h3>
-            <div class="space-y-3">
-                <div>
-                    <div class="flex justify-between text-sm mb-1">
-                        <span class="text-base-content/70">{{ __('tenant_dashboard.occupancy_filled') }}</span>
-                        <span class="font-bold text-base-content">{{ $todaySlotsBooked }} / {{ $todaySlotsTotal }}</span>
-                    </div>
-                    <div class="h-2 bg-base-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="{{ $occupancyPercent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Persentase okupansi studio hari ini">
-                        <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: {{ $occupancyPercent }}%"></div>
-                    </div>
-                    <p class="text-xs text-base-content/50 mt-1 text-right">{{ $occupancyPercent }}% {{ __('tenant_dashboard.occupancy_rate') }}</p>
-                </div>
-                @if($todaySlotsTotal - $todaySlotsBooked > 0)
-                <a href="{{ route('tenant.booking-slots.index') }}" class="block text-center px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold hover:bg-emerald-500/20 transition">
-                    {{ __('tenant_dashboard.occupancy_manage_slots') }}
-                </a>
-                @endif
-            </div>
-        </article>
-    </div>
-
-    {{-- =========================================
-         BOTTOM GRID — Recent Bookings (2/3) + Today's Agenda + Quick Actions (1/3)
-       ========================================= --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="space-y-6">
         {{-- LEFT: Recent Bookings Table --}}
-        <article class="lg:col-span-2 rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 shadow-sm overflow-hidden">
+        <article class="rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 shadow-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-base-200 flex items-center justify-between">
                 <h3 class="text-lg font-bold text-base-content">{{ __('tenant_dashboard.table.title') }}</h3>
                 <a href="{{ route('tenant.bookings.index') }}" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
@@ -372,102 +390,76 @@
                 @endforelse
             </div>
         </article>
-
-        {{-- RIGHT: Today's Agenda + Quick Actions --}}
-        <div class="space-y-6">
-            {{-- Today's Agenda Card --}}
-            <article class="rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
-                <h3 class="text-lg font-bold text-base-content mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    {{ __('tenant_dashboard.today_sessions') }}
-                </h3>
-                @if($todayBookings->isNotEmpty())
-                    <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
-                        @foreach($todayBookings as $booking)
-                            @php $paymentStatus = $booking->payments->first()?->status ?? 'none'; @endphp
-                            <div class="relative p-3 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
-                                <div class="flex items-start gap-3">
-                                    <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 flex items-center justify-center font-bold text-sm uppercase flex-shrink-0">
-                                        {{ substr($booking->customer_name, 0, 2) }}
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <div class="font-semibold text-base-content truncate">{{ $booking->customer_name }}</div>
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 flex-shrink-0">
-                                                {{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}
-                                            </span>
-                                        </div>
-                                        <div class="text-sm text-base-content/70 mt-0.5 flex items-center gap-2 flex-wrap">
-                                            <span class="px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary border border-primary/20">{{ $booking->package->name }}</span>
-                                            @if($paymentStatus === 'pending')
-                                                <span class="px-2 py-0.5 rounded-full text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                                                    <svg class="w-2.5 h-2.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                    {{ __('tenant_dashboard.payment_pending') }}
-                                                </span>
-                                            @elseif($paymentStatus === 'verified')
-                                                <span class="px-2 py-0.5 rounded-full text-xs bg-success/10 text-success border border-success/20">{{ __('tenant_dashboard.payment_verified') }}</span>
-                                            @else
-                                                <span class="px-2 py-0.5 rounded-full text-xs bg-base-200 text-base-content/70">{{ __('tenant_dashboard.no_payment') }}</span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                                {{-- WhatsApp Quick Action --}}
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $booking->customer_phone) }}?text={{ urlencode('Halo ' . $booking->customer_name . ', ini pengingat sesi pemotretan Anda hari ini pukul ' . substr($booking->start_time, 0, 5) . ' untuk paket ' . $booking->package->name . '. Mohon datang tepat waktu. Terima kasih!') }}"
-                                    target="_blank" rel="noopener noreferrer"
-                                    class="absolute top-3 right-3 p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition opacity-0 group-hover:opacity-100"
-                                    aria-label="Kirim WA ke {{ $booking->customer_name }}"
-                                    title="Kirim WA Pengingat">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.454.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.148-.669-1.611-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.077 4.487.709.306 1.263.489 1.694.625.712.227 1.36.194 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378 9.86 9.86 0 01-.437-.063l-3.927-.724c-.218-.04-.32-.293-.233-.484l.978-2.152c.088-.194.328-.333.577-.333h.663c.329 0 .62.198.76.459l2.08 3.983c.17.325.09.683-.17.883-.263.2-.578.298-.924.298h-.662zm10.418-13.785A12.066 12.066 0 0012 2C6.477 2 2 6.477 2 12c0 2.535.946 4.896 2.553 6.689l-1.595 4.378c-.125.343.187.672.495.587l3.162-.847c2.184-.585 4.147-1.863 5.605-3.704a12.07 12.07 0 002.194-7.627 12.055 12.055 0 00-2.133-4.794z"/></svg>
-                                </a>
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="text-center py-8">
-                        <svg class="w-12 h-12 mx-auto text-base-content/20 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <p class="text-base-content/60 text-sm">{{ __('tenant_dashboard.no_sessions_today') }}</p>
-                        <a href="{{ route('tenant.booking-slots.index') }}" class="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition">
-                            {{ __('tenant_dashboard.add_slots') }}
-                        </a>
-                    </div>
-                @endif
-            </article>
-
-            {{-- Quick Actions Card --}}
-            <article class="rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
-                <h3 class="text-lg font-bold text-base-content mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                    {{ __('tenant_dashboard.quick_actions') }}
-                </h3>
-                <div class="grid grid-cols-2 gap-3">
-                    <a href="{{ route('tenant.bookings.create') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
-                        <div class="w-11 h-11 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/20 transition-colors">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                        </div>
-                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_manual_booking') }}</span>
-                    </a>
-                    <a href="{{ route('tenant.withdrawals.index') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
-                        <div class="w-11 h-11 rounded-lg bg-success/10 dark:bg-success/20 flex items-center justify-center text-success group-hover:bg-success/20 transition-colors">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_withdraw') }}</span>
-                    </a>
-                    <a href="{{ route('tenant.booking-slots.index') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
-                        <div class="w-11 h-11 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        </div>
-                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_slots') }}</span>
-                    </a>
-                    <a href="{{ route('tenant.packages.index') }}" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-base-200/50 dark:bg-base-800/50 border border-base-200/50 hover:bg-base-200/70 dark:hover:bg-base-700/50 transition-colors group">
-                        <div class="w-11 h-11 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/20 transition-colors">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                        </div>
-                        <span class="text-sm font-semibold text-base-content text-center">{{ __('tenant_dashboard.action_packages') }}</span>
-                    </a>
+        {{-- Trend Summary (2/3) --}}
+        <article class="rounded-2xl border border-base-200 dark:border-base-700/60 bg-base-100 dark:bg-base-900 p-5 shadow-sm">
+            @php $totalRevenue7d = $total7DaysRevenue ?? 0; $totalBookings7d = $total7DaysBookings ?? 0; @endphp
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <h3 class="text-lg font-bold text-base-content">{{ __('tenant_dashboard.chart.title') }}</h3>
+                <div class="flex items-center gap-2 sm:ml-auto">
+                    <span class="px-3 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                        {{ __('tenant_dashboard.chart.revenue') }}: <strong>Rp {{ number_format($totalRevenue7d, 0, ',', '.') }}</strong>
+                    </span>
+                    <span class="px-3 py-1 rounded-lg text-xs font-medium bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
+                        {{ __('tenant_dashboard.chart.sessions') }}: <strong>{{ $totalBookings7d }}</strong>
+                    </span>
                 </div>
-            </article>
-        </div>
+            </div>
+
+            {{-- Mini Stat Row --}}
+            <div class="grid grid-cols-3 gap-3 mb-4">
+                <div class="rounded-xl bg-base-200 dark:bg-base-800/50 p-3 text-center">
+                    <div class="text-2xl font-extrabold text-base-content">{{ number_format($totalBookings7d) }}</div>
+                    <div class="text-xs text-base-content/60">{{ __('tenant_dashboard.total_sessions') }}</div>
+                </div>
+                <div class="rounded-xl bg-base-200 dark:bg-base-800/50 p-3 text-center">
+                    <div class="text-2xl font-extrabold text-success">Rp {{ number_format($totalRevenue7d, 0, ',', '.') }}</div>
+                    <div class="text-xs text-base-content/60">{{ __('tenant_dashboard.total_revenue_short') }}</div>
+                </div>
+                <div class="rounded-xl bg-base-200 dark:bg-base-800/50 p-3 text-center">
+                    <div class="text-2xl font-extrabold text-primary">
+                        {{ $totalBookings7d > 0 ? 'Rp ' . number_format($totalRevenue7d / $totalBookings7d, 0, ',', '.') : 'Rp 0' }}
+                    </div>
+                    <div class="text-xs text-base-content/60">{{ __('tenant_dashboard.avg_per_session') }}</div>
+                </div>
+            </div>
+
+            {{-- Daily Trend List with CSS Bars --}}
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1" role="list" aria-label="Tren harian 14 hari terakhir">
+                @foreach($dailyTrends as $item)
+                    <div class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-base-200/50 dark:hover:bg-base-800/50 transition-colors
+                        {{ $item['is_today'] ? 'bg-emerald-500/5 dark:bg-emerald-500/10 ring-1 ring-emerald-500/20' : '' }}"
+                        role="listitem">
+                        <div class="w-16 shrink-0 text-right">
+                            <div class="font-semibold text-sm text-base-content">{{ $item['label'] }}</div>
+                            <div class="text-xs text-base-content/50">{{ $item['day_name'] }}</div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="w-20 text-right font-medium text-emerald-600 dark:text-emerald-400"
+                                    title="{{ $item['bookings'] }} {{ __('tenant_dashboard.sessions_short') }}">
+                                    {{ $item['bookings'] }}
+                                </span>
+                                <div class="flex-1 h-3 bg-base-200 dark:bg-base-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow="{{ $item['bookings_percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: {{ $item['bookings_percent'] }}%"></div>
+                                </div>
+                                <span class="w-24 text-right font-medium text-primary"
+                                    title="Rp {{ number_format($item['revenue'], 0, ',', '.') }}">
+                                    {{ $item['revenue'] > 0 ? 'Rp ' . number_format($item['revenue'], 0, ',', '.') : '-' }}
+                                </span>
+                                <div class="flex-1 h-3 bg-base-200 dark:bg-base-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow="{{ $item['revenue_percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="h-full bg-primary rounded-full transition-all duration-500" style="width: {{ $item['revenue_percent'] }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        @if($item['is_today'])
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex-shrink-0">
+                            {{ __('tenant_dashboard.today_badge') }}
+                        </span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </article>
     </div>
 @endsection
 

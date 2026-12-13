@@ -105,7 +105,7 @@
 
                 <div class="md:col-span-3 pt-4 border-t border-base-300 flex justify-end">
                     <button type="submit"
-                        class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm font-semibold rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 text-sm font-semibold rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                         @if($availableBalance < 50000) disabled @endif>
                         Ajukan Penarikan
                     </button>
@@ -121,7 +121,7 @@
             <svg class="w-12 h-12 mx-auto text-warning mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
             <h3 class="text-lg font-bold text-base-content mb-2">Rekening Bank Belum Dikonfigurasi</h3>
             <p class="text-base-content/70 text-sm mb-4">Sebelum mengajukan penarikan, silakan isi data rekening bank Anda di halaman <a href="{{ route('tenant.settings') }}" class="text-emerald-500 hover:underline font-semibold">Pengaturan</a>.</p>
-            <a href="{{ route('tenant.settings') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm font-semibold rounded-xl transition-all duration-300">
+            <a href="{{ route('tenant.settings') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 text-sm font-semibold rounded-xl transition-all duration-300">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 Atur Rekening Bank
             </a>

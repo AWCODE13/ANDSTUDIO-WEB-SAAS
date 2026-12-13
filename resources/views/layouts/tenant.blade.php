@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Studio Console') - {{ Auth::user()->tenant->name ?? 'ANDstudio' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <!-- Theme persistence script - runs before body to prevent flash -->
     <script>
         (function() {
@@ -22,7 +22,7 @@
         })();
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
         @media (max-width: 639px) {
             #notif-dropdown {
                 position: fixed !important;
@@ -50,87 +50,28 @@
     <!-- SIDEBAR KIRI -->
     <aside id="sidebar" class="w-64 bg-base-100 border-r border-base-300 flex flex-col justify-between md:flex shrink-0 h-full fixed md:static inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0 transition-transform duration-300">
         <div class="flex-1 overflow-y-auto">
-            <div class="h-24 flex items-center px-8 gap-3">
-                <img src="{{ asset('images/studio.png') }}" alt="Studio" class="h-10 w-auto object-contain">
+            <div class="h-16 flex items-center px-6">
+                <span class="font-['Playfair_Display',serif] text-[22px] font-semibold tracking-tight text-base-content">andstudio<span class="text-primary">.</span></span>
             </div>
-            <div class="px-6 mb-3 text-xs font-bold text-base-content/50 tracking-wider">MENU</div>
-            <nav class="px-4 space-y-1.5">
-                @unless (Auth::user()->isStaff())
-                <a href="{{ route('tenant.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.dashboard') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.dashboard') }}
-                </a>
-                @endunless
-                <a href="{{ route('tenant.packages.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.packages.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.packages.index') }}
-                </a>
-                <a href="{{ route('tenant.booking-slots.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.booking-slots.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.booking-slots.index') }}
-                </a>
-                @unless (Auth::user()->isStaff())
-                <a href="{{ route('tenant.expenses.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.expenses.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.expenses.index') }}
-                </a>
-                @endunless
-                <a href="{{ route('tenant.bookings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.bookings.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.bookings.index') }}
-                </a>
-                <a href="{{ route('tenant.customers.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.customers.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    Pelanggan
-                </a>
-                <a href="{{ route('tenant.reviews.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.reviews.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.reviews.index') }}
-                    @php $__pendingReviews = \App\Models\ReviewDeletionRequest::withoutGlobalScopes()->where('tenant_id', Auth::user()->tenant_id)->pending()->count(); @endphp
-                    @if ($__pendingReviews > 0)
-                        <span class="ml-auto px-1.5 py-0.5 rounded text-[9px] font-bold bg-warning text-warning-content">{{ $__pendingReviews }}</span>
-                    @endif
-                </a>
-                @unless (Auth::user()->isStaff())
-                <a href="{{ route('tenant.billing.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.billing.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.billing.index') }}
-                    @php $__label = Auth::user()->tenant?->subscriptionLabel() ?? ['text' => 'Free', 'color' => 'bg-base-200 text-base-content/60']; @endphp
-                    <span class="ml-auto px-1.5 py-0.5 rounded text-[9px] font-bold {{ $__label['color'] }}">{{ $__label['text'] }}</span>
-                </a>
-                @endunless
-                @unless (Auth::user()->isStaff())
-                <a href="{{ route('tenant.withdrawals.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.withdrawals.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    Tarik Saldo
-                    @php $__pendingW = Auth::user()->tenant?->withdrawals()->withoutGlobalScopes()->where('status', 'pending')->count(); @endphp
-                    @if ($__pendingW > 0)
-                        <span class="ml-auto px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-white">1 Pending</span>
-                    @endif
-                </a>
-                @endunless
-                <a href="{{ route('tenant.profile.edit') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.profile.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.tenant.profile.edit') }}
-                </a>
-                <a href="{{ route('tenant.settings') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.settings*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.settings') }}
-                </a>
-                @unless (Auth::user()->isStaff())
-                <a href="{{ route('tenant.analytics') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.analytics*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.analytics') }}
-                </a>
-                @endunless
-                @unless (Auth::user()->isStaff())
-                <a href="{{ route('tenant.login-activity') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.login-activity') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    {{ __('nav.login_activity') }}
-                    <svg class="ml-auto w-4 h-4 text-base-content/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </a>
-                <a href="{{ route('tenant.staff.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('tenant.staff.*') ? 'bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:shadow-[0_0_15px_rgba(16,185,129,0.3)]' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 dark:hover:backdrop-blur-sm transition-all duration-300' }}">
-                    Staf
-                    <svg class="ml-auto w-4 h-4 text-base-content/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                </a>
-                @endunless
-            </nav>
+            @if (Auth::user()->tenant)
+                <div class="mx-3 mb-1 flex items-center gap-3 rounded-xl border border-base-300 px-3 py-2.5">
+                    <div class="w-9 h-9 shrink-0 rounded-lg bg-primary/10 text-primary grid place-items-center font-bold" aria-hidden="true">{{ strtoupper(mb_substr(Auth::user()->tenant->name, 0, 1)) }}</div>
+                    <div class="min-w-0">
+                        <span class="block truncate text-sm font-semibold text-base-content">{{ Auth::user()->tenant->name }}</span>
+                        <a href="{{ config('app.public_url') }}/studio/{{ Auth::user()->tenant->slug }}" target="_blank" rel="noopener" class="text-xs font-medium text-primary hover:underline">Lihat halaman publik</a>
+                    </div>
+                </div>
+            @endif
+            @include('layouts.partials.tenant-nav')
         </div>
-        <div class="p-6 border-t border-base-300 flex items-center justify-between">
+        <div class="px-5 py-4 border-t border-base-300 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
                     {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                 </div>
                 <div>
                     <span class="block text-sm font-bold text-base-content">{{ Auth::user()->name }}</span>
-                    <span class="block text-xs text-base-content/60">Administrator</span>
+                    <span class="block text-xs text-base-content/60">{{ Auth::user()->isStaff() ? 'Staf' : 'Pemilik studio' }}</span>
                 </div>
             </div>
             <form action="{{ route('logout') }}" method="POST">
@@ -142,7 +83,7 @@
 
     <!-- AREA KONTEN UTAMA -->
     <div class="flex-1 flex flex-col h-full overflow-hidden">
-        <header class="h-20 bg-base-100/80 backdrop-blur-md px-4 md:px-8 flex items-center justify-between sticky top-0 z-20 border-b border-base-300">
+        <header class="h-16 bg-base-100 px-4 md:px-8 flex items-center justify-between sticky top-0 z-20 border-b border-base-300">
             <div class="flex items-center gap-4">
                 <button id="hamburger" class="md:hidden text-base-content/70 hover:text-base-content">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,7 +91,7 @@
                     </svg>
                 </button>
                 <div class="text-sm font-medium text-base-content/70">
-                    Home <span class="mx-2"></span> <span class="text-base-content font-bold">@yield('page_title', 'Dashboard')</span>
+                    <span class="text-base-content font-semibold">@yield('page_title', 'Dashboard')</span>
                 </div>
             </div>
             <div class="flex items-center gap-3">
@@ -211,7 +152,7 @@
                             <strong>{{ __('tenant_banner.trial', ['days' => $__tenant->trialDaysLeft()]) }}</strong>
                             {{ __('tenant_banner.trial_desc') }}
                         </span>
-                        <a href="{{ route('tenant.billing.index') }}" class="shrink-0 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all duration-300 px-4 py-2 rounded-lg text-xs font-bold">
+                        <a href="{{ route('tenant.billing.index') }}" class="shrink-0 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 transition-all duration-300 px-4 py-2 rounded-lg text-xs font-bold">
                             {{ __('tenant_banner.view_plan') }}
                         </a>
                     </div>

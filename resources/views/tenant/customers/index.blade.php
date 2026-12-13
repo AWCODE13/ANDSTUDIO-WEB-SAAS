@@ -24,22 +24,22 @@
 
     <!-- Ringkasan Statistik -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="p-4 rounded-2xl bg-white border border-gray-200 dark:bg-white/5 dark:backdrop-blur-md dark:border-white/10 shadow-sm">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm">
             <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wider block">Total Pelanggan</span>
             <span class="text-2xl font-extrabold text-base-content mt-1 block">{{ number_format($stats['total_customers'], 0, ',', '.') }}</span>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-gray-200 dark:bg-white/5 dark:backdrop-blur-md dark:border-white/10 shadow-sm">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm">
             <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wider block">Pelanggan Repeat (Loyal)</span>
             <span class="text-2xl font-extrabold text-emerald-500 mt-1 block">{{ number_format($stats['repeat_customers'], 0, ',', '.') }}</span>
         </div>
-        <div class="p-4 rounded-2xl bg-white border border-gray-200 dark:bg-white/5 dark:backdrop-blur-md dark:border-white/10 shadow-sm">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm">
             <span class="text-xs font-semibold text-base-content/60 uppercase tracking-wider block">Total Nilai Transaksi Terverifikasi</span>
             <span class="text-2xl font-extrabold text-success mt-1 block">Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}</span>
         </div>
     </div>
 
     <!-- Tabel Pelanggan -->
-    <div class="bg-white rounded-2xl border border-gray-200 dark:bg-white/5 dark:backdrop-blur-md dark:border-white/10 shadow-sm overflow-hidden">
+    <div class="bg-base-100 rounded-2xl border border-base-300 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-800">

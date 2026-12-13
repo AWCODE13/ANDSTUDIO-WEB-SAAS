@@ -10,7 +10,7 @@
      <p class="text-base-content/60 text-sm mt-1">Kelola pesanan masuk, terima pelunasan, dan kirim hasil foto.</p>
    </div>
    <a href="{{ route('tenant.bookings.create') }}"
-     class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm font-semibold rounded-xl transition-all duration-300 flex items-center gap-2">
+     class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 text-sm font-semibold rounded-xl transition-all duration-300 flex items-center gap-2">
      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
      Tambah Reservasi Manual
    </a>
@@ -110,7 +110,7 @@
  <!-- Tombol Validasi Bukti Transfer DP -->
  <form action="{{ route('tenant.bookings.verify-payment', $booking->id) }}" method="POST">
  @csrf @method('PATCH')
- <button type="submit" class="w-full lg:w-auto bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] px-3 py-2 lg:py-1.5 rounded text-xs lg:text-[11px] font-bold transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+ <button type="submit" class="w-full lg:w-auto bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 px-3 py-2 lg:py-1.5 rounded text-xs lg:text-[11px] font-bold transition-all duration-300 shadow-sm">
  Validasi
  </button>
  </form>
@@ -159,7 +159,7 @@
  @csrf @method('PATCH')
  <!-- Value link tetap ada meski WA gagal -->
  <input type="url" name="archive_link" value="{{ $booking->archive_link }}" placeholder="Link GDrive..." class="w-full lg:flex-1 px-2 py-2 lg:py-1.5 border {{ session('wa_error_id') == $booking->id ? 'border-error bg-error/10 text-error' : 'border-base-300' }} rounded text-xs focus:border-primary outline-none" required>
- <button type="submit" class="w-full lg:w-auto bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] px-3 py-2 lg:py-1.5 rounded text-xs lg:text-[11px] font-bold transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)] lg:whitespace-nowrap">
+ <button type="submit" class="w-full lg:w-auto bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 px-3 py-2 lg:py-1.5 rounded text-xs lg:text-[11px] font-bold transition-all duration-300 shadow-sm lg:whitespace-nowrap">
  Kirim
  </button>
  </form>
@@ -240,7 +240,7 @@
  @if($status === 'pending')
  <form action="{{ route('tenant.bookings.verify-payment', $booking->id) }}" method="POST">
  @csrf @method('PATCH')
- <button type="submit" class="w-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] px-3 py-2 rounded text-xs font-bold transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+ <button type="submit" class="w-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 px-3 py-2 rounded text-xs font-bold transition-all duration-300 shadow-sm">
  Validasi Pembayaran
  </button>
  </form>
@@ -285,7 +285,7 @@
  <form action="{{ route('tenant.bookings.archive', $booking->id) }}" method="POST" class="space-y-2">
  @csrf @method('PATCH')
  <input type="url" name="archive_link" value="{{ $booking->archive_link }}" placeholder="Link GDrive..." class="w-full px-3 py-2 border {{ session('wa_error_id') == $booking->id ? 'border-error bg-error/10 text-error' : 'border-base-300' }} rounded text-sm focus:border-primary outline-none" required>
- <button type="submit" class="w-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] px-3 py-2 rounded text-xs font-bold transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+ <button type="submit" class="w-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 px-3 py-2 rounded text-xs font-bold transition-all duration-300 shadow-sm">
  Kirim via WA
  </button>
  </form>

@@ -78,11 +78,11 @@
  @elseif($tenant->isPaidPlan())
  <div class="p-3 rounded-xl bg-success/10 border border-success/20 text-success text-xs font-semibold text-center">Plan Pro aktif ✓</div>
  @elseif($unpaidInvoice)
- <a href="{{ route('tenant.billing.checkout') }}" class="block text-center bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] py-2.5 rounded-xl text-sm font-bold transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">Bayar Tagihan Tertunda</a>
+ <a href="{{ route('tenant.billing.checkout') }}" class="block text-center bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 shadow-sm">Bayar Tagihan Tertunda</a>
  @else
  <form action="{{ route('tenant.billing.checkout') }}" method="POST">
  @csrf
- <button type="submit" class="w-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] py-2.5 rounded-xl text-sm font-bold transition-all duration-300 shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">Upgrade ke Pro</button>
+ <button type="submit" class="w-full bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 shadow-sm">Upgrade ke Pro</button>
  </form>
  @endif
  </div>

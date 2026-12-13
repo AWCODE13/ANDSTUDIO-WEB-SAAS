@@ -38,7 +38,7 @@ Technique Purposes (R-31):
  <input type="hidden" name="start_date" value="{{ $startDate->format('Y-m-d') }}">
  <input type="hidden" name="end_date" value="{{ $endDate->format('Y-m-d') }}">
  <button type="submit"
- class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all duration-300 cursor-pointer">
+ class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 transition-all duration-300 cursor-pointer">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
  Export CSV
  </button>
@@ -56,7 +56,7 @@ Technique Purposes (R-31):
  @foreach(['daily' => 'Harian', 'weekly' => 'Mingguan', 'monthly' => 'Bulanan'] as $val => $label)
  <button type="button" onclick="setPeriodRange('{{ $val }}')"
  class="px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-150 cursor-pointer
- {{ $period === $val ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)]' : 'text-base-content/60 hover:text-base-content' }}">
+ {{ $period === $val ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300' : 'text-base-content/60 hover:text-base-content' }}">
  {{ $label }}
  </button>
  @endforeach
@@ -74,7 +74,7 @@ Technique Purposes (R-31):
  </div>
 
  <button type="submit"
- class="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm font-semibold transition-all duration-300 cursor-pointer self-end">
+ class="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 text-sm font-semibold transition-all duration-300 cursor-pointer self-end">
  Filter
  </button>
  </div>

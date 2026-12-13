@@ -60,7 +60,7 @@
             </div>
 
             <div class="pt-5 border-t border-base-300 flex justify-end">
-                <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm font-semibold rounded-xl transition-all duration-300">
+                <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 text-sm font-semibold rounded-xl transition-all duration-300">
                     {{ __('settings.save') }}
                 </button>
             </div>
@@ -106,7 +106,7 @@
                 </div>
 
                 <div class="flex justify-end pt-4 border-t border-base-300">
-                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-white/10 dark:backdrop-blur-md dark:border-white/20 dark:text-white dark:hover:bg-white/20 dark:shadow-[0_0_15px_rgba(16,185,129,0.4)] text-sm font-semibold rounded-xl transition-all duration-300">
+                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md border-transparent dark:bg-emerald-400 dark:border-transparent dark:text-[#0f1120] dark:hover:bg-emerald-300 text-sm font-semibold rounded-xl transition-all duration-300">
                         Simpan Rekening Bank
                     </button>
                 </div>
