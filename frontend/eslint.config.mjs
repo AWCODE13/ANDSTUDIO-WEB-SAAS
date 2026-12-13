@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Arsip kode lama, tidak di-build.
+    "_trash_bin/**",
   ]),
   {
     rules: {

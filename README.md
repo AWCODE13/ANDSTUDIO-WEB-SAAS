@@ -40,17 +40,16 @@ Studio foto dapat mendaftar trial 14 hari, membuat paket foto, membuka jadwal re
 
 ### Untuk Pelanggan (Frontend)
 - **Katalog studio partner** — cari studio foto berdasarkan lokasi dan paket
-- **Reservasi jadwal mandiri** — pilih paket, tanggal, waktu, dan add-on tanpa chat berulang
-- **Pembayaran otomatis** — DP 30%, 50%, atau lunas via Midtrans (QRIS, VA, e-Wallet, transfer bank)
-- **Notifikasi WhatsApp** — pengingat sesi H-1 dan link download hasil foto otomatis
+- **Reservasi jadwal mandiri** — pilih paket, tanggal, dan jam sesi tanpa chat berulang
+- **Pembayaran otomatis** — DP 30% atau lunas via Midtrans (QRIS, VA, e-Wallet, transfer bank)
+- **Notifikasi WhatsApp** — konfirmasi pembayaran dan link hasil foto (Google Drive yang ditempel admin)
 - **Lacak pesanan** — cek status booking dan resi via nomor pesanan
 
 ### Untuk Pemilik Studio (Tenant Admin Portal)
-- **Manajemen paket foto** — buat, edit, hapus paket dan add-on (cetak frame, fotografer tambahan, dll)
+- **Manajemen paket foto** — buat, edit, hapus paket beserta foto dan harganya
 - **Kalender reservasi** — lihat semua booking, slot tersedia, dan jadwal bentrok
 - **Manajemen pesanan** — lihat detail booking, status pembayaran, dan riwayat transaksi
 - **Laporan finansial** — omset harian, piutang pelunasan, dan rekap kasir
-- **Multi-staff** — pisahkan hak akses kasir, fotografer, dan pemilik studio
 
 ### Untuk Superadmin (Platform)
 - **Manajemen studio tenant** — daftar, aktifkan/nonaktifkan studio
@@ -66,7 +65,7 @@ Studio foto dapat mendaftar trial 14 hari, membuat paket foto, membuka jadwal re
 | Backend | Laravel | 11.x |
 | Frontend | Next.js (App Router) | 16.4.6 |
 | UI Styling | Tailwind CSS | v4 |
-| Animasi | Motion (Framer Motion) | v14 |
+| Animasi | Motion (masuk/hover) + GSAP ScrollTrigger (3D scroll) | v14 / 3.x |
 | Icon | Lucide React | — |
 | Payment Gateway | Midtrans (Snap) | — |
 | Database | MySQL | — |
