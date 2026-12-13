@@ -15,6 +15,7 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { HowItWorksStepper } from "@/components/marketing/HowItWorksStepper";
 import { PartnerGrid, type PartnerStudio } from "@/components/marketing/PartnerGrid";
 import { STUDIO_STEPS } from "@/components/marketing/steps";
+import { ScrollTrigger } from "@/lib/gsap";
 
 /** Enam fitur yang benar-benar ada di sistem (audit klaim, spec §3a). Fitur pertama paling penting. */
 const FEATURES = [
@@ -106,6 +107,13 @@ export default function Home() {
       });
   }, []);
 
+
+  // Direktori studio berubah tinggi setelah data masuk; hitung ulang posisi animasi scroll di bawahnya.
+  useEffect(() => {
+    if (loading || statsLoading) return;
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [loading, statsLoading, studios.length]);
 
   const statItems = stats
     ? [

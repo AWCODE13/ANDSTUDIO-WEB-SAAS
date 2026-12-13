@@ -29,7 +29,7 @@ class DemoStudioSeeder extends Seeder
                 'address'           => 'Bandung, Jawa Barat',
                 'operational_start' => '10:00:00',
                 'operational_end'   => '20:00:00',
-                'booking_policy'    => 'Bayar sebagian 30% untuk mengunci jadwal. Reschedule maksimal H-1.',
+                'booking_policy'    => 'Bayar sebagian 30% untuk mengunci jadwal.',
             ],
             'admin' => 'admin@ruangsenja.test',
             'packages' => [
@@ -59,6 +59,13 @@ class DemoStudioSeeder extends Seeder
 
     public function run(): void
     {
+        // Studio demo berisi akun admin dengan sandi bawaan: hanya untuk lingkungan lokal.
+        if (! app()->environment('local')) {
+            $this->command?->warn('DemoStudioSeeder dilewati: hanya untuk APP_ENV=local.');
+
+            return;
+        }
+
         foreach (self::STUDIOS as $studio) {
             $this->seedStudio($studio);
         }

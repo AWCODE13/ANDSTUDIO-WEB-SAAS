@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, resolveMediaUrl } from "@/lib/api";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -110,10 +110,50 @@ export default function PackageView({
   }, []);
 
   useEffect(() => {
-    const onPop = () => setWizardOpen(false);
+    // Ikuti entri riwayat: kembali menutup, maju ke entri wizard membuka lagi.
+    const onPop = () => setWizardOpen(!!window.history.state?.wizard);
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  // Dialog layar penuh di HP: fokus masuk ke dialog, Tab berputar di dalam, Escape menutup.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!wizardOpen) return;
+    const el = dialogRef.current;
+    if (!el) return;
+    const returnTo = document.activeElement as HTMLElement | null;
+    el.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeWizard();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = [...el.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input,select,textarea,[tabindex='0']")].filter(
+        (n) => n.offsetParent !== null,
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!el.contains(document.activeElement) || document.activeElement === el) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      returnTo?.focus?.();
+    };
+  }, [wizardOpen, closeWizard]);
 
   // Tautan "Booking" dari halaman studio membawa ?booking=1.
   useEffect(() => {
@@ -254,11 +294,13 @@ export default function PackageView({
           {/* Desktop: wizard di kolom kanan. HP: layar penuh saat dibuka. */}
           <div
             id="booking"
+            ref={dialogRef}
+            tabIndex={wizardOpen ? -1 : undefined}
             role={wizardOpen ? "dialog" : undefined}
             aria-modal={wizardOpen || undefined}
             aria-label={wizardOpen ? `Booking ${pkg.name}` : undefined}
             className={cn(
-              "min-w-0 scroll-mt-20 flex-col bg-surface lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:overflow-hidden lg:rounded-card lg:border lg:border-line",
+              "min-w-0 scroll-mt-20 flex-col bg-surface lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:overflow-hidden lg:rounded-card lg:border lg:border-line focus:outline-none",
               wizardOpen ? "fixed inset-0 z-[60] flex" : "hidden",
             )}
           >

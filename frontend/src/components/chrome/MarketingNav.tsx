@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
@@ -20,8 +21,19 @@ const LINKS = [
 
 export function MarketingNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Tutup saat pindah halaman (termasuk tombol kembali browser) dan saat layar melebar ke menu desktop.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const onChange = () => mq.matches && setOpen(false);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -38,25 +50,33 @@ export function MarketingNav() {
     toggleRef.current?.focus();
   };
 
-  // Escape menutup; Tab berputar di dalam menu (reviewer #5).
-  const onPanelKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") return close();
-    if (e.key !== "Tab") return;
-    const items = panelRef.current?.querySelectorAll<HTMLElement>("a,button");
-    if (!items?.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  };
+  // Escape menutup dari mana saja; Tab berputar di antara tombol menu dan tautan yang terlihat.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      const scope = headerRef.current;
+      const items = [toggleRef.current, ...(panelRef.current?.querySelectorAll<HTMLElement>("a,button") ?? [])].filter(
+        (n): n is HTMLElement => !!n && n.offsetParent !== null,
+      );
+      if (!scope || !items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
 
   return (
-    <header className="glass sticky top-0 z-50 border-x-0 border-t-0">
+    <header ref={headerRef} className="glass sticky top-0 z-50 border-x-0 border-t-0">
       <Container className="flex h-16 items-center justify-between gap-6">
         <Wordmark tagline />
 
@@ -104,7 +124,6 @@ export function MarketingNav() {
         <div
           id="menu-mobile"
           ref={panelRef}
-          onKeyDown={onPanelKey}
           className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-canvas xl:hidden"
         >
           <Container className="flex flex-col gap-1 py-6">

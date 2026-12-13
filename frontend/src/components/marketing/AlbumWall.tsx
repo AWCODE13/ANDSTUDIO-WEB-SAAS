@@ -75,7 +75,7 @@ export function AlbumWall() {
                 <div
                   key={src}
                   data-photo
-                  className={`print absolute aspect-[4/5] will-change-transform ${i >= MOBILE_COUNT ? "hidden sm:block" : ""}`}
+                  className={`print absolute aspect-[4/5] will-change-transform ${i >= MOBILE_COUNT ? "hidden md:block" : ""}`}
                   style={{ left: `${s.x}%`, top: `${s.y}%`, width: `max(${s.w}vw, 76px)`, rotate: `${s.rot}deg` }}
                 >
                   <img src={src} alt="" width={240} height={300} loading="lazy" className="size-full object-cover" />
