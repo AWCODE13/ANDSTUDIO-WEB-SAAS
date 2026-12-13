@@ -61,6 +61,7 @@ Route::get('/pesanan', [OrderController::class, 'lookup'])->name('api.order.look
 
 // Detail order
 Route::get('/pesanan/{code}', [OrderController::class, 'show'])->name('api.order.show');
+Route::post('/pesanan/{code}/cek-bayar', [OrderController::class, 'syncPayment'])->name('api.order.sync-payment');
 
 // Bayar sisa via Midtrans (user FE)
 Route::post('/pesanan/{code}/bayar-sisa', [OrderController::class, 'payBalance'])->name('api.order.pay-balance');

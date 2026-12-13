@@ -95,6 +95,9 @@ export default function OrderView({
       else setLoading(true);
 
       try {
+        // Minta server mengecek pembayaran yang masih menunggu langsung ke Midtrans.
+        // Gagal di sini tidak menghalangi tampilan pesanan.
+        await api.syncPayment(code).catch(() => undefined);
         const res = await api.getOrder(code);
         setOrder(res.data);
         setError(null);

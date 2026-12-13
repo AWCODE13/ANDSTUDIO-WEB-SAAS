@@ -30,12 +30,16 @@ class MidtransService
      */
     public static function snapTokenFor(Payment $payment, Booking $booking): string
     {
+        // Pakai ulang token yang masih berlaku (Snap token berlaku 24 jam). Membuat order baru
+        // setiap halaman dibuka membuat order_id yang sudah dibayar pelanggan tertimpa.
+        if ($payment->snap_token && $payment->midtrans_order_id && $payment->snap_token_created_at
+            && $payment->snap_token_created_at->gt(now()->subHours(23))) {
+            return $payment->snap_token;
+        }
+
         self::config();
 
         $orderId = 'PAY-' . $payment->id . '-' . strtoupper(Str::random(8));
-
-        // Simpan order_id terbaru untuk audit & pencocokan webhook
-        $payment->update(['midtrans_order_id' => $orderId]);
 
         $params = [
             'transaction_details' => [
@@ -49,7 +53,16 @@ class MidtransService
             ],
         ];
 
-        return Snap::getSnapToken($params);
+        $token = Snap::getSnapToken($params);
+
+        // Simpan order_id + token sekaligus, hanya setelah Midtrans menerimanya
+        $payment->update([
+            'midtrans_order_id'     => $orderId,
+            'snap_token'            => $token,
+            'snap_token_created_at' => now(),
+        ]);
+
+        return $token;
     }
 
     /**
@@ -70,5 +83,26 @@ class MidtransService
 
         // 2. Fallback: cari via kolom midtrans_order_id
         return Payment::where('midtrans_order_id', $orderId)->first();
+    }
+
+    /**
+     * Terapkan status transaksi booking dari Midtrans ke payment & booking. Idempoten.
+     * Dipakai webhook dan pengecekan langsung (saat webhook tidak sampai, mis. di localhost).
+     */
+    public static function applyBookingStatus(Payment $payment, string $status): void
+    {
+        if (in_array($status, ['capture', 'settlement'], true)) {
+            if ($payment->status !== 'verified') {
+                $payment->update(['status' => 'verified', 'paid_at' => now(), 'verified_at' => now()]);
+                // recalculatePayment() memicu BookingObserver untuk kirim WA (DP maupun lunas)
+                \App\Models\Booking::with('package')->find($payment->booking_id)?->recalculatePayment();
+            }
+
+            return;
+        }
+
+        if (in_array($status, ['deny', 'cancel', 'expire'], true) && $payment->status === 'pending') {
+            $payment->update(['status' => 'rejected']);
+        }
     }
 }

@@ -29,49 +29,25 @@ class MidtransWebhookController extends Controller
             return response()->json(['message' => 'Signature tidak valid'], 403);
         }
 
-        $status = $request->transaction_status;
+        $status = (string) $request->transaction_status;
+        $orderId = (string) $request->order_id;
 
-        // 2. Hanya tangani transaksi yang sukses / berhasil
-        if (! in_array($status, ['capture', 'settlement'], true)) {
-            if (in_array($status, ['deny', 'cancel', 'expire', 'pending'], true)) {
-                // Tandai payment ditolak agar tidak menggantung
-                $payment = MidtransService::findPaymentByOrderId((string) $request->order_id);
-                if ($payment && $payment->status === 'pending' && $status !== 'pending') {
-                    $payment->update(['status' => 'rejected']);
-                }
-            }
-
-            return response()->json(['message' => 'Callback diterima']);
+        // Order berawalan INV- = tagihan langganan (bukan pembayaran booking)
+        if (str_starts_with($orderId, 'INV-')) {
+            return in_array($status, ['capture', 'settlement'], true)
+                ? $this->handleSubscriptionInvoice($orderId)
+                : response()->json(['message' => 'Callback diterima']);
         }
 
-        // 3. Order berawalan INV- = tagihan langganan (bukan pembayaran booking)
-        if (str_starts_with((string) $request->order_id, 'INV-')) {
-            return $this->handleSubscriptionInvoice((string) $request->order_id);
-        }
-
-        // 4. Temukan payment berdasarkan order_id
-        $payment = MidtransService::findPaymentByOrderId((string) $request->order_id);
+        $payment = MidtransService::findPaymentByOrderId($orderId);
 
         if (! $payment) {
-            return response()->json(['message' => 'Payment tidak ditemukan'], 404);
+            return in_array($status, ['capture', 'settlement'], true)
+                ? response()->json(['message' => 'Payment tidak ditemukan'], 404)
+                : response()->json(['message' => 'Callback diterima']);
         }
 
-        // 4. Idempoten: sudah verified tidak diproses lagi
-        if ($payment->status !== 'verified') {
-            $payment->update([
-                'status'      => 'verified',
-                'paid_at'     => now(),
-                'verified_at' => now(),
-            ]);
-
-            // 5. Hitung ulang status booking (paid_amount & payment_status)
-            $booking = Booking::with('package')->find($payment->booking_id);
-
-            if ($booking) {
-                // recalculatePayment() men-trigger BookingObserver untuk kirim notif WA (DP maupun Lunas)
-                $booking->recalculatePayment();
-            }
-        }
+        MidtransService::applyBookingStatus($payment, $status);
 
         return response()->json(['message' => 'Callback diterima']);
     }

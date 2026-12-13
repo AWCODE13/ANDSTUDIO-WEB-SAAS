@@ -454,6 +454,10 @@ export const api = {
       [key: string]: any;
     }>(`/pesanan/${code}`),
 
+  // Cek status bayar langsung ke Midtrans (cadangan bila notifikasi Midtrans tidak sampai)
+  syncPayment: (code: string) =>
+    fetchAPI<{ payment_status: string; booking_status: string }>(`/pesanan/${code}/cek-bayar`, { method: "POST" }),
+
   // Bayar sisa via Midtrans
   payBalance: (code: string) =>
     fetchAPI<{ snap_token: string; amount: number; pay_url: string }>(

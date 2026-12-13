@@ -78,12 +78,11 @@ export default function BayarView({
 
     // @ts-expect-error snap.js dimuat via <script> global
     window.snap.pay(snapToken, {
-      onSuccess: () => {
-        alert("Pembayaran berhasil! Pesanan Anda sudah dikonfirmasi.");
+      onSuccess: async () => {
+        await api.syncPayment(code).catch(() => undefined);
         router.push(`/pesanan/${code}`);
       },
       onPending: () => {
-        alert("Menunggu pembayaran Anda diselesaikan.");
         router.push(`/pesanan/${code}`);
       },
       onError: () => {

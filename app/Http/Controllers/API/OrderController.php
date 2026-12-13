@@ -451,4 +451,56 @@ class OrderController extends Controller
             ],
         ]);
     }
+
+    /**
+     * POST /api/pesanan/{code}/cek-bayar
+     * Tanya Midtrans langsung untuk pembayaran yang masih "menunggu".
+     * Cadangan saat notifikasi Midtrans tidak sampai (localhost, URL notifikasi salah, gangguan jaringan).
+     */
+    public function syncPayment(string $code, \App\Services\MidtransStatusClient $client)
+    {
+        $booking = Booking::withoutGlobalScopes()->where('booking_code', $code)->firstOrFail();
+
+        // Batas per pesanan (bukan per IP: di belakang proxy Vercel semua pengunjung bisa berbagi IP).
+        $key = 'sync-payment:'.$booking->id;
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, 10)) {
+            return response()->json(['success' => false, 'message' => 'Terlalu sering. Coba lagi sebentar.'], 429);
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 60);
+
+        $pending = Payment::withoutGlobalScopes()
+            ->where('booking_id', $booking->id)
+            ->where('status', 'pending')
+            ->whereNotNull('midtrans_order_id')
+            ->latest('id')
+            ->limit(3)
+            ->get();
+
+        foreach ($pending as $payment) {
+            $result = $client->status((string) $payment->midtrans_order_id);
+            $status = (string) ($result['transaction_status'] ?? '');
+
+            if ($status === '') {
+                continue;
+            }
+
+            // Nominal harus sama dengan yang ditagih; kalau beda, jangan diterima otomatis.
+            if (in_array($status, ['capture', 'settlement'], true)
+                && round((float) ($result['gross_amount'] ?? 0)) !== round((float) $payment->amount)) {
+                continue;
+            }
+
+            \App\Services\MidtransService::applyBookingStatus($payment, $status);
+        }
+
+        $booking->refresh();
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'payment_status' => $booking->payment_status,
+                'booking_status' => $booking->booking_status,
+            ],
+        ]);
+    }
 }

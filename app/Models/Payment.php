@@ -12,6 +12,15 @@ class Payment extends Model
 
     protected $guarded = ['id'];
 
+    protected $hidden = ['snap_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'snap_token_created_at' => 'datetime',
+        ];
+    }
+
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
