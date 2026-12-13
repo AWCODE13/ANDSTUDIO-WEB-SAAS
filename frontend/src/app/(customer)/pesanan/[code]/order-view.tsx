@@ -14,7 +14,8 @@ import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Container } from "@/components/ui/Section";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { cn } from "@/components/ui/cn";
-import { rupiah, categoryLabel } from "@/lib/format";
+import { rupiah } from "@/lib/format";
+import { categoryLabel } from "@/lib/labels";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Menunggu Pembayaran",

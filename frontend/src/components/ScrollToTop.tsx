@@ -9,7 +9,8 @@ export default function ScrollToTop() {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600);
+    // Sembunyi saat halaman punya bar bawah (harga + Booking) supaya tidak bertumpuk (reviewer #7).
+    const onScroll = () => setVisible(window.scrollY > 600 && !document.body.hasAttribute("data-bottom-bar"));
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -21,14 +22,12 @@ export default function ScrollToTop() {
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 20 }}
           animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 20 }}
-          whileHover={reduceMotion ? undefined : { y: -3, scale: 1.06 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.92 }}
-          transition={{ type: "spring", stiffness: 380, damping: 24 }}
+          transition={{ duration: 0.2 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Kembali ke atas"
-          className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-[#0b1220] border border-white/15 text-slate-300 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.9)] hover:text-blue-300 hover:border-blue-400/40 flex items-center justify-center transition-colors"
+          className="fixed bottom-6 right-6 z-40 flex size-11 items-center justify-center rounded-[10px] border border-line-strong bg-surface text-ink transition-colors hover:bg-surface-2"
         >
-          <ArrowUp className="w-4 h-4" />
+          <ArrowUp aria-hidden className="size-4" />
         </motion.button>
       )}
     </AnimatePresence>

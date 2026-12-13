@@ -1,8 +1,8 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { cloneElement, forwardRef, isValidElement, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
 
 const control =
-  "w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-muted/70 " +
+  "w-full rounded-[10px] border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-muted " +
   "transition-colors duration-200 hover:border-line-strong focus:border-accent focus:outline-none " +
   "focus:ring-2 focus:ring-accent/25 disabled:opacity-60 aria-[invalid=true]:border-danger";
 
@@ -21,18 +21,26 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const noteId = error || hint ? `${htmlFor}-note` : undefined;
+  // Hubungkan petunjuk/pesan galat ke kontrol supaya terbaca pembaca layar.
+  const control = isValidElement<Record<string, unknown>>(children)
+    ? cloneElement(children, {
+        "aria-describedby": noteId,
+        "aria-invalid": error ? true : undefined,
+      })
+    : children;
   return (
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-ink">
         {label}
       </label>
-      {children}
+      {control}
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p id={noteId} role="alert" className="text-xs text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-muted">{hint}</p>
+        <p id={noteId} className="text-xs text-muted">{hint}</p>
       ) : null}
     </div>
   );

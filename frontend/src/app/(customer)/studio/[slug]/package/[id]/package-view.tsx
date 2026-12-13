@@ -17,7 +17,8 @@ import { Container } from "@/components/ui/Section";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { cn } from "@/components/ui/cn";
 import { placeholderFor } from "@/lib/placeholder";
-import { rupiah, categoryLabel } from "@/lib/format";
+import { rupiah } from "@/lib/format";
+import { categoryLabel } from "@/lib/labels";
 import { useStudioChrome } from "@/context/StudioChromeContext";
 
 type Slot = {

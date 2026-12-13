@@ -22,7 +22,7 @@ export function SkeletonCard() {
         <Skeleton className="h-3 w-full" />
         <Skeleton className="h-3 w-2/3" />
       </div>
-      <Skeleton className="h-10 w-full rounded-full" />
+      <Skeleton className="h-11 w-full rounded-[10px]" />
     </div>
   );
 }
