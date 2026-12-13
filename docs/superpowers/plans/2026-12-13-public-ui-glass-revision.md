@@ -48,7 +48,8 @@
 
 **Files:** Create `frontend/public/placeholders/*.jpg`, `frontend/public/placeholders/CREDITS.md`; Modify `frontend/src/lib/placeholder.ts`
 
-- [ ] Unduh foto yang dipilih pemilik dari Pexels (`images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?auto=compress&w=1200`), simpan sebagai `wisuda-1.jpg`, `teman-1.jpg`, `keluarga-1.jpg`, `studio-1.jpg`, dst.
+- [ ] Unduh foto Indonesia yang dipilih pemilik dari Pexels (`images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?auto=compress&w=1600`), simpan sebagai `wisuda-1.jpg`, `keluarga-1.jpg`, dst.
+- [ ] Bila Kavia mengizinkan: foto Instagram Kavia (diberikan pemilik) diunggah sebagai foto paket Kavia lewat dashboard admin lokal, bukan ke `public/`.
 - [ ] `placeholderFor(key, kind, category?)`: kelompok foto per kategori (`wisuda`/`graduation`, `self`, lain), fallback hash; hapus `backdrop-*.svg` lama bila tidak dipakai lagi.
 - [ ] `CREDITS.md`: id, fotografer, URL halaman Pexels.
 - [ ] Commit `feat(ui): foto stok untuk paket dan studio tanpa foto`.
@@ -67,11 +68,21 @@
 - [ ] `lib/labels.ts`: `categoryLabel` (kapital + spasi), `paymentLabel` (`dp` → "Bayar sebagian", `full` → "Bayar lunas", `settlement` → "Bayar sisa") dipakai semua halaman.
 - [ ] tsc + eslint 0 error. Commit `feat(ui): primitives kaca dan perbaikan aksesibilitas`.
 
+### Task R3b: Carousel 3D kaca
+
+**Files:** Restore `frontend/src/components/DepthCarousel.tsx` (+ `.css`) dari `d1b1e61`, lalu modify.
+
+- [ ] `git show d1b1e61:frontend/src/components/DepthCarousel.tsx` sebagai dasar; ganti gaya ke token kaca, hapus warna lama.
+- [ ] API: `DepthCarousel({ images: {src, alt}[], onOpen?(index), autoplay?: boolean })`.
+- [ ] Geser jari, panah kiri/kanan, titik indikator dengan `aria-label`, autoplay 5 detik berhenti saat hover/sentuh/fokus, mati saat reduced-motion.
+- [ ] HP: 1 foto + intip samping; desktop: 3 foto berkedalaman. Tidak ada overflow horizontal di 375px.
+- [ ] Commit `feat(ui): carousel 3D kaca`.
+
 ### Task R4: Halaman studio
 
 **Files:** Modify `(customer)/studio/[slug]/studio-view.tsx`, `profil/profil-view.tsx`, `context/StudioChromeContext.tsx`, `components/chrome/*`
 
-- [ ] Sampul foto + panel kaca nama studio, lokasi, jam buka.
+- [ ] Sampul = `DepthCarousel` berisi gabungan foto semua paket (maks 10), fallback foto stok; panel kaca nama studio, lokasi, jam buka di bawahnya.
 - [ ] Kartu paket horizontal (foto kiri), "Harga", "Maks N orang", tombol "Booking" ke halaman paket dengan `?booking=1`.
 - [ ] Filter kategori `aria-pressed`; dua pesan kosong berbeda (#11, #12).
 - [ ] `WhatsAppButton` bila `phone` ada.
@@ -88,6 +99,7 @@
 - [ ] HP (<1024px): layar penuh `fixed inset-0` dengan panel kaca atas/bawah; buka lewat tombol Booking atau `?booking=1`; tutup lewat tombol kembali di langkah 1; `history.pushState` agar tombol kembali perangkat menutup wizard/mundur langkah; kunci scroll body; input memakai `scrollIntoView` saat fokus.
 - [ ] Desktop: isi wizard di kartu kaca sticky kanan.
 - [ ] Hapus tab langkah lama dan deretan tanggal geser.
+- [ ] Galeri paket: `DepthCarousel` (ketuk = zoom) + thumbnail + dialog zoom dari `PackageGallery`.
 - [ ] Verifikasi: semua tanggal `availableSlots` bisa dipilih (375 & 1280); email salah → tetap di langkah 3; booking DP sungguhan ke backend lokal (`backend-tanpa-wa`) → masuk halaman pesanan, angka bayar sebagian/sisa benar; Snap sandbox terbuka.
 - [ ] Commit `feat(ui): wizard booking 4 langkah`.
 

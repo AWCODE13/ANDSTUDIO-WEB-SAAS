@@ -49,14 +49,28 @@ diberi dua nilai sesuai media query. *(Panggilan saya; mengganti keputusan lama 
 **Bentuk:** radius kartu 18px, tombol 14px, chip `rounded-full`. Huruf tetap Plus Jakarta Sans; judul lebih tebal (800) dan lebih besar
 di HP (18–20px untuk judul langkah).
 
-## 4. Foto
+## 4. Foto dan carousel
 
-- Pemilik memilih dari lembar kandidat (13 foto Pexels: wisuda, self photo/teman, keluarga/pasangan, fotografer).
-- Foto terpilih diunduh **sekali** (dengan izin) ke `frontend/public/placeholders/`, dikompres ke lebar maks 1200px, format `.jpg`/`.webp`.
-- `placeholderFor(key, kind)` memilih dari daftar foto ini (deterministik). Kategori paket dipetakan ke kelompok foto
-  (wisuda → foto wisuda, self photo → foto teman, lain → campuran) bila nama kategori cocok; selain itu hash biasa.
-- Hero beranda dan galeri contoh memakai foto ini. Foto asli dari studio selalu menang bila ada.
-- Kredit fotografer dicatat di `frontend/public/placeholders/CREDITS.md` (tidak wajib menurut lisensi Pexels, tapi rapi).
+**Sumber foto, urutan prioritas:**
+1. **Foto asli studio** yang diunggah lewat dashboard (foto paket, `PackagePhoto`). Selalu menang.
+2. **Foto asli Kaviagraduation** (dari Instagram mereka) untuk data demo, **hanya dengan izin Kavia**, diunggah sebagai foto paket
+   Kavia lewat dashboard, bukan disimpan sebagai aset situs.
+3. **Foto stok Indonesia** dari Pexels (lisensi gratis komersial, resolusi asli 2.600–5.800 px) untuk paket/studio tanpa foto dan
+   untuk hero beranda. Dipilih pemilik dari lembar kandidat, diunduh sekali (dengan izin) ke `frontend/public/placeholders/` dengan
+   lebar 1.600 px, kredit di `CREDITS.md`. Pinterest tidak dipakai (hak cipta).
+
+`placeholderFor(key, kind, category?)` memilih dari foto stok secara deterministik, dikelompokkan per kategori (wisuda → foto
+wisuda, keluarga → foto keluarga, lain → campuran).
+
+**Carousel (pemilik: "foto studio bisa beberapa, jadi carousel kaya code sebelumnya"):**
+- Sistem belum punya galeri foto khusus studio (tenant hanya punya logo). Carousel studio diisi **gabungan foto dari semua paket**
+  studio itu (maks 10, urut sesuai paket), fallback ke foto stok bila kosong. Tidak ada perubahan backend.
+- Komponen `DepthCarousel` lama (3D, foto tengah besar, foto samping mundur dan miring) dikembalikan dari git (`d1b1e61`) dan
+  digayakan ulang: bingkai kaca, tombol panah kaca, titik indikator, geser dengan jari, panah keyboard, autoplay pelan yang berhenti saat
+  disentuh/hover dan mati saat `prefers-reduced-motion`.
+- Dipakai di: **sampul halaman studio** (foto gabungan) dan **halaman paket** (foto paket; ketuk foto = perbesar, menggantikan foto
+  utama datar di `PackageGallery`, thumbnail dan dialog zoom tetap).
+- Di HP: 1 foto penuh + intip foto samping; di desktop: 3 foto dalam kedalaman.
 
 ## 5. Alur booking baru (halaman paket)
 
