@@ -47,6 +47,7 @@ class PackagePhotoTest extends TestCase
         ]);
 
         PackagePhoto::create([
+            'tenant_id' => $user->tenant_id,
             'package_id' => $package->id,
             'photo_url' => 'packages/'.$package->id.'/foto.jpg',
             'sort_order' => 0,
@@ -57,7 +58,7 @@ class PackagePhotoTest extends TestCase
         $response->assertOk();
         $response->assertSee('delete-btn', false);
         // Class wajib dari user (tombol hapus mengambang di pojok kanan atas)
-        $response->assertSee('absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full z-20', false);
+        $response->assertSee('absolute top-2 right-2 bg-error text-white p-1 rounded-full z-20', false);
         // Wrapper gambar harus relative agar tombol mengambang
         $response->assertSee('photo-item relative group', false);
         // Overlay tidak boleh menutupi klik ke tombol
@@ -83,6 +84,7 @@ class PackagePhotoTest extends TestCase
         ]);
 
         PackagePhoto::create([
+            'tenant_id' => $user->tenant_id,
             'package_id' => $package->id,
             'photo_url' => 'packages/'.$package->id.'/foto.jpg',
             'sort_order' => 0,
@@ -186,11 +188,13 @@ class PackagePhotoTest extends TestCase
         ]);
 
         $a = PackagePhoto::create([
+            'tenant_id' => $user->tenant_id,
             'package_id' => $package->id,
             'photo_url' => 'packages/'.$package->id.'/a.jpg',
             'sort_order' => 0,
         ]);
         $b = PackagePhoto::create([
+            'tenant_id' => $user->tenant_id,
             'package_id' => $package->id,
             'photo_url' => 'packages/'.$package->id.'/b.jpg',
             'sort_order' => 1,
@@ -205,5 +209,22 @@ class PackagePhotoTest extends TestCase
 
         $this->assertSame(1, $a->fresh()->sort_order);
         $this->assertSame(0, $b->fresh()->sort_order);
+    }
+
+    public function test_backfill_migration_fills_missing_tenant_id_from_package(): void
+    {
+        $user = $this->tenantUser();
+        $package = Package::withoutGlobalScopes()->create([
+            'tenant_id' => $user->tenant_id, 'name' => 'Lama', 'category' => 'graduation',
+            'price' => 100000, 'down_payment_min' => 30000, 'duration_minutes' => 30, 'max_persons' => 2, 'is_active' => true,
+        ]);
+        $old = PackagePhoto::withoutGlobalScopes()->create([
+            'package_id' => $package->id, 'photo_url' => 'packages/'.$package->id.'/lama.jpg', 'sort_order' => 0,
+        ]);
+        $this->assertNull($old->fresh()->tenant_id);
+
+        (require database_path('migrations/2026_12_13_000001_backfill_tenant_id_on_package_photos.php'))->up();
+
+        $this->assertSame($user->tenant_id, $old->fresh()->tenant_id);
     }
 }
