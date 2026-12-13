@@ -19,12 +19,14 @@ class MidtransWebhookTest extends TestCase
 
     private Tenant $tenant;
     private Booking $booking;
+    private bool $fonnteOk = false;
 
     protected function setUp(): void
     {
         parent::setUp();
         config()->set('services.midtrans.server_key', self::KEY);
-        Http::fake(); // jangan pernah kirim WA sungguhan dari tes
+        // Jangan pernah kirim WA sungguhan dari tes; status kiriman bisa diatur per tes.
+        Http::fake(fn () => Http::response(['status' => $this->fonnteOk]));
 
         $this->tenant = Tenant::create(['name' => 'Studio T', 'slug' => 'studio-t', 'email' => 't@t.test', 'subscription_plan' => 'pro', 'subscription_status' => 'active', 'plan_expires_at' => now()->addMonth()]);
         $package = Package::withoutGlobalScopes()->create([
@@ -146,5 +148,18 @@ class MidtransWebhookTest extends TestCase
         $t = $this->tenant->fresh();
         $this->assertSame('pro', $t->subscription_plan);
         $this->assertSame('active', $t->subscription_status);
+    }
+
+    public function test_successful_whatsapp_confirmation_is_sent_once_not_in_a_loop(): void
+    {
+        config()->set('services.fonnte.token', 'test-token');
+        $this->fonnteOk = true;
+        $p = $this->payment('dp', 60000);
+
+        $this->notify($p->midtrans_order_id, 'settlement', '60000.00')->assertOk();
+
+        $toCustomer = collect(Http::recorded())->filter(fn ($pair) => ($pair[0]['target'] ?? null) === '6281234567890');
+        $this->assertCount(1, $toCustomer);
+        $this->assertNotNull($this->booking->fresh()->customer_wa_sent_at);
     }
 }

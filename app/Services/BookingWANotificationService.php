@@ -33,7 +33,9 @@ class BookingWANotificationService
         try {
             $sent = FonnteService::send($cleanPhone, $message);
             if ($sent) {
-                $booking->update(['customer_wa_sent_at' => now()]);
+                // Tulis langsung lewat query: dipanggil dari BookingObserver::updated, dan
+                // $booking->update() di sini memicu observer lagi -> WA terkirim berulang tanpa henti.
+                Booking::withoutGlobalScopes()->whereKey($booking->id)->update(['customer_wa_sent_at' => now()]);
                 Log::info("WA konfirmasi pembayaran booking #{$booking->id} ({$booking->payment_status}) terkirim ke customer {$cleanPhone}");
                 return true;
             } else {
@@ -305,6 +307,51 @@ class BookingWANotificationService
         } catch (\Throwable $e) {
             Log::error("Pengingat H-1 booking #{$booking->id} gagal: " . $e->getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Kabari klien dan admin studio bahwa jadwal dipindah oleh klien.
+     */
+    public static function sendRescheduleNotices(Booking $booking, ?string $oldDate, string $oldStart): void
+    {
+        $fmt = fn (?string $d, string $t) => $d
+            ? Carbon::parse($d)->locale('id')->translatedFormat('l, d F Y') . ', ' . $t . ' WIB'
+            : '-';
+        $new = $fmt($booking->booking_date?->format('Y-m-d'), substr((string) $booking->start_time, 0, 5));
+        $old = $fmt($oldDate, $oldStart);
+        $studio = $booking->tenant?->name ?? 'studio';
+
+        try {
+            $phone = FonnteService::normalizePhone((string) $booking->customer_phone);
+            if ($phone !== '') {
+                FonnteService::send($phone, implode("\n", [
+                    "Halo {$booking->customer_name}, jadwal sesi foto Anda di *{$studio}* sudah dipindah.",
+                    '',
+                    "Jadwal baru: *{$new}*",
+                    "Jadwal lama: {$old}",
+                    "Kode pesanan: {$booking->booking_code}",
+                    '',
+                    'Detail pesanan: ' . self::orderUrl($booking),
+                ]));
+            }
+
+            $tenant = $booking->tenant;
+            if ($tenant && $tenant->whatsapp_notification_enabled) {
+                foreach ($tenant->users as $admin) {
+                    if ($admin->phone) {
+                        FonnteService::send($admin->phone, implode("\n", [
+                            "Pindah jadwal oleh klien ({$booking->booking_code})",
+                            "Klien: {$booking->customer_name}",
+                            "Paket: {$booking->package?->name}",
+                            "Dari: {$old}",
+                            "Ke: *{$new}*",
+                        ]));
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::error("Notifikasi pindah jadwal booking #{$booking->id} gagal: " . $e->getMessage());
         }
     }
 }
