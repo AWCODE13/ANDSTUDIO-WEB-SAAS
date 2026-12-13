@@ -1,13 +1,13 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Script from "next/script";
-import Link from "next/link";
-import { ArrowLeft, CreditCard, Loader2, ShieldCheck, Sparkles } from "lucide-react";
-import SpecularButton from "@/components/SpecularButton";
-import { Bokeh, SparkleDeco } from "@/components/StudioDecor";
+import { AlertCircle, ArrowLeft, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Section";
+import { rupiah } from "@/lib/format";
 import { getBaseUrl, api } from "@/lib/api";
 
 const MIDTRANS_CLIENT_KEY = process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
@@ -23,7 +23,6 @@ export default function BayarView({
   const amountParam = searchParams.get("amount");
 
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
   const [amount, setAmount] = useState<number | null>(
     amountParam ? Number(amountParam) : null
   );
@@ -99,12 +98,7 @@ export default function BayarView({
   };
 
   return (
-    <div className="relative min-h-screen bg-transparent text-white transition-all duration-300 overflow-hidden flex items-center justify-center p-4">
-      <div className="pointer-events-none absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full aurora-tl opacity-60 dark:opacity-30 blur-3xl" aria-hidden />
-      <div className="pointer-events-none absolute top-1/2 -right-40 w-[600px] h-[600px] rounded-full aurora-tr opacity-50 dark:opacity-25 blur-3xl" aria-hidden />
-      <Bokeh count={5} />
-      <SparkleDeco count={4} />
-
+    <Container size="md" className="flex min-h-[70vh] items-center justify-center py-12">
       {/* Script Midtrans Snap.
           WAJIB pakai next/script: React 19 tidak mengeksekusi <script> raw
           di dalam komponen, jadi snap.js tidak akan pernah ke-load. */}
@@ -118,124 +112,49 @@ export default function BayarView({
         }
       />
 
-      <div className="relative max-w-md w-full">
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="backdrop-blur-xl bg-slate-900/70 rounded-3xl shadow-2xl border border-white/60 dark:border-white/15 p-8 text-center"
-        >
-          {/* Icon */}
-          <motion.div
-            initial={reduceMotion ? false : { scale: 0, rotate: -20 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ delay: 0.15, type: "spring", stiffness: 260, damping: 16 }}
-            className="w-16 h-16 bg-[#d4af37]/15 border border-[#d4af37]/25 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm"
-          >
-            <CreditCard className="w-7 h-7 text-[#8c6e4a] dark:text-[#d4af37]" />
-          </motion.div>
+      <Card className="w-full max-w-md overflow-hidden">
+        <div className="space-y-1 border-b border-line p-6">
+          <p className="font-mono text-xs text-muted">{code}</p>
+          <h1 className="text-xl font-semibold text-ink">Selesaikan pembayaran</h1>
+          <p className="text-sm text-muted">Anda akan diarahkan ke jendela pembayaran Midtrans.</p>
+        </div>
 
-          <h1 className="text-2xl font-bold text-white mb-2">
-            Pembayaran Midtrans
-          </h1>
-          <p className="text-slate-400 text-sm mb-7">
-            Selesaikan pembayaran untuk memproses pesanan Anda.
-          </p>
-
-          {/* Nominal */}
+        <div className="space-y-5 p-6">
           {amount !== null && (
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, duration: 0.4 }}
-              className="bg-black/5 dark:bg-white/5 border border-[#d4af37]/30 rounded-2xl p-5 mb-6"
-            >
-              <span className="text-sm text-slate-400 block mb-1">
-                Total Pembayaran
-              </span>
-              <span className="text-3xl font-extrabold text-[#8c6e4a] dark:text-[#d4af37] tabular-nums">
-                Rp {amount.toLocaleString("id-ID")}
-              </span>
-            </motion.div>
+            <div className="flex items-baseline justify-between rounded-xl bg-surface-2 p-4">
+              <span className="text-sm text-muted">Total pembayaran</span>
+              <span className="text-2xl font-semibold tabular-nums text-ink">{rupiah(amount)}</span>
+            </div>
           )}
 
           {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-400/20 text-rose-500 dark:text-rose-300 text-sm text-left"
-            >
+            <div role="alert" className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 p-3 text-sm text-danger">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {error}
-            </motion.div>
+            </div>
           )}
 
-          {/* Tombol bayar */}
-          <SpecularButton
-            variant="primary"
-            size="lg"
-            radius={40}
-            tint="#ffffff"
-            tintOpacity={0.04}
-            textColor="#f5f5f5"
-            lineColor="#ffffff"
-            baseColor="#224ad9"
-            intensity={1.25}
-            idleIntensity={0.35}
-            shineSize={10}
-            shineFade={36}
-            thickness={1.8}
-            glow={1}
-            followMouse
-            proximity={170}
-            onClick={handlePay}
-            disabled={!snapToken || !snapReady || paying}
-            className="w-full !py-4 shadow-xl"
-          >
-            {paying ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" /> Memproses...
-              </span>
-            ) : snapReady ? (
-              <span className="inline-flex items-center gap-2">
-                <Sparkles className="w-4 h-4" /> Bayar Sekarang via Midtrans
-              </span>
-            ) : (
-              "Memuat Modul Pembayaran..."
-            )}
-          </SpecularButton>
-
-          <div className="mt-3">
-            <SpecularButton
-              variant="secondary"
-              size="md"
-              radius={40}
-              tint="#ffffff"
-              tintOpacity={0.04}
-              textColor="#f5f5f5"
-              lineColor="#ffffff"
-              baseColor="#224ad9"
-              intensity={1.25}
-              idleIntensity={0.35}
-              shineSize={10}
-              shineFade={36}
-              thickness={1.8}
-              glow={1}
-              followMouse
-              proximity={170}
-              onClick={() => router.push(`/pesanan/${code}`)}
+          <div className="space-y-2">
+            <Button
+              size="lg"
               className="w-full"
+              onClick={handlePay}
+              loading={paying || (!snapReady && !error)}
+              disabled={!snapToken || !snapReady || paying}
             >
-              <ArrowLeft className="w-4 h-4" /> Kembali ke Detail Pesanan
-            </SpecularButton>
+              {paying ? "Memproses…" : snapReady ? "Bayar sekarang" : "Memuat modul pembayaran…"}
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={() => router.push(`/pesanan/${code}`)}>
+              <ArrowLeft className="size-4" aria-hidden /> Kembali ke detail pesanan
+            </Button>
           </div>
 
-          {/* Trust badge */}
-          <div className="mt-6 pt-5 border-t border-black/5 dark:border-white/10 flex items-center justify-center gap-2 text-xs text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-[#d4af37]" />
-            Pembayaran aman & terverifikasi otomatis oleh Midtrans
-          </div>
-        </motion.div>
-      </div>
-    </div>
+          <p className="flex items-center justify-center gap-1.5 text-xs text-muted">
+            <ShieldCheck className="size-4" aria-hidden />
+            Pembayaran diproses dan diverifikasi otomatis oleh Midtrans
+          </p>
+        </div>
+      </Card>
+    </Container>
   );
 }

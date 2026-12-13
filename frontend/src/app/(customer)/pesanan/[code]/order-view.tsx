@@ -1,30 +1,20 @@
    "use client";
 
 import { use, useCallback, useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { api } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  CircleDollarSign,
-  Clock,
-  Loader2,
-  Mail,
-  Phone,
-  RefreshCw,
-  Star,
-  StickyNote,
-  Timer,
-  Wallet,
-  XCircle,
-} from "lucide-react";
-import Badge from "@/components/Badge";
+import { AlertCircle, ArrowLeft, Check, CheckCircle2, Copy, RefreshCw, Star, Timer, XCircle } from "lucide-react";
 import Countdown from "@/components/Countdown";
 import { Skeleton } from "@/components/Skeleton";
-import SpecularButton from "@/components/SpecularButton";
-import { Bokeh, SparkleDeco } from "@/components/StudioDecor";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { Container } from "@/components/ui/Section";
+import { StateMessage } from "@/components/ui/StateMessage";
+import { cn } from "@/components/ui/cn";
+import { rupiah, categoryLabel } from "@/lib/format";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Menunggu Pembayaran",
@@ -32,6 +22,12 @@ const STATUS_LABEL: Record<string, string> = {
   in_progress: "Sedang Berjalan",
   completed: "Selesai",
   canceled: "Dibatalkan",
+};
+
+const PAYMENT_TYPE_LABEL: Record<string, string> = {
+  dp: "DP 30%",
+  full: "Lunas",
+  settlement: "Pelunasan",
 };
 
 const POLL_INTERVAL = 20000;
@@ -73,7 +69,7 @@ export default function OrderView({
 }) {
   const { code } = use(params);
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
+  const [copied, setCopied] = useState(false);
 
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -235,38 +231,22 @@ export default function OrderView({
 
   if (loading) {
     return (
-      <div className="relative min-h-screen bg-transparent text-white overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full aurora-tl opacity-60 dark:opacity-30 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full aurora-tr opacity-50 dark:opacity-25 blur-3xl" aria-hidden />
-        <Bokeh count={4} />
-        <SparkleDeco count={3} />
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-5 relative">
-          <Skeleton className="h-12 w-40 rounded-xl" />
-          <Skeleton className="h-48 w-full rounded-2xl" />
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <Skeleton className="h-64 w-full rounded-2xl" />
-        </div>
-      </div>
+      <Container size="md" className="space-y-4 py-10">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-48 w-full rounded-card" />
+        <Skeleton className="h-40 w-full rounded-card" />
+      </Container>
     );
   }
 
   if (error && !order) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center bg-slate-900/60 backdrop-blur-xl p-8 rounded-2xl shadow-soft border border-white/10">
-          <XCircle className="w-12 h-12 text-rose-400 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">
-            Pesanan Tidak Ditemukan
-          </h2>
-          <p className="text-slate-400 mb-6">{error}</p>
-          <Link
-            href="/pesanan"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-500 hover:bg-blue-400 text-white rounded-xl text-sm font-semibold transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Cari Pesanan Lain
-          </Link>
-        </div>
-      </div>
+      <StateMessage
+        icon={XCircle}
+        title="Pesanan tidak ditemukan"
+        description="Kode pesanan tidak cocok dengan data mana pun. Periksa lagi kode yang Anda masukkan."
+        actions={<Button href="/pesanan">Cari pesanan lain</Button>}
+      />
     );
   }
 
@@ -274,648 +254,342 @@ export default function OrderView({
   const isCanceled = status === "canceled";
   const isCompleted = status === "completed";
 
-  const badgeTone = isCompleted || order.is_fully_paid
-    ? "emerald"
-    : isCanceled
-      ? "slate"
+  const paymentLabel =
+    order.payment_status === "paid"
+      ? "Lunas"
       : order.payment_status === "partially_paid"
-        ? "blue"
-        : "amber";
+        ? "DP terbayar"
+        : order.payment_status === "unpaid"
+          ? "Belum dibayar"
+          : order.payment_status;
+
+  const badgeTone: BadgeTone = isCompleted || order.is_fully_paid
+    ? "success"
+    : isCanceled
+      ? "neutral"
+      : order.payment_status === "partially_paid"
+        ? "accent"
+        : "warning";
 
   // Timeline status
   const timeline = [
-    {
-      label: "Booking Dibuat",
-      done: true,
-      desc: order.booking_date_label,
-      icon: StickyNote,
-    },
+    { label: "Booking dibuat", done: true, desc: order.booking_date_label },
     {
       label:
         order.payment_status === "partially_paid" || order.is_fully_paid
-          ? "DP Terverifikasi"
-          : "Menunggu Pembayaran",
+          ? "DP terverifikasi"
+          : "Menunggu pembayaran",
       done: order.payment_status !== "unpaid",
-      desc:
-        order.total_paid > 0
-          ? `Rp ${Number(order.total_paid).toLocaleString("id-ID")}`
-          : "Belum ada pembayaran",
-      icon: Wallet,
+      desc: order.total_paid > 0 ? rupiah(order.total_paid) : "Belum ada pembayaran",
     },
     {
-      label: order.is_fully_paid ? "Lunas" : "Pelunasan Sisa",
+      label: order.is_fully_paid ? "Lunas" : "Pelunasan sisa",
       done: order.is_fully_paid,
-      desc: order.is_fully_paid
-        ? "Semua tagihan terbayar"
-        : `Sisa Rp ${Number(order.remaining).toLocaleString("id-ID")}`,
-      icon: CircleDollarSign,
+      desc: order.is_fully_paid ? "Semua tagihan terbayar" : `Sisa ${rupiah(order.remaining)}`,
     },
     {
-      label: "Foto Dikirim",
+      label: "Foto dikirim",
       done: isCompleted,
       desc: isCompleted ? "Selesai" : "Menunggu admin studio",
-      icon: CheckCircle2,
     },
   ];
 
-  return (
-    <div className="relative min-h-screen bg-transparent text-white transition-all duration-300 overflow-hidden">
-      <div className="pointer-events-none absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full aurora-tl opacity-60 dark:opacity-30 blur-3xl" aria-hidden />
-      <div className="pointer-events-none absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full aurora-tr opacity-50 dark:opacity-25 blur-3xl" aria-hidden />
-      <Bokeh count={4} />
-      <SparkleDeco count={3} />
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(order.booking_code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard tidak tersedia */
+    }
+  };
 
-      {/* Navbar halaman */}
-      <div className="relative backdrop-blur-xl bg-slate-900/70 border-b border-white/60 dark:border-white/15">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-          <Link
-            href="/pesanan"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-400 hover:text-[#d4af37] transition-colors"
+  const initialLabel = order.pending_payment?.payment_type === "full" ? "Lunas" : "DP 30%";
+
+  return (
+    <Container size="md" className="space-y-6 py-8 sm:py-12">
+      {/* Kepala halaman */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/pesanan" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> Cek pesanan lain
+        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={copyCode}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-sm text-ink hover:border-line-strong"
+            aria-label="Salin kode pesanan"
           >
-            <ArrowLeft className="w-4 h-4" /> Kembali
-          </Link>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => loadOrder(true)}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-[#d4af37] disabled:opacity-50 transition"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`}
-              />
-              Refresh
-            </button>
-            <span className="text-sm font-bold text-white">
-              #{order.booking_code}
-            </span>
-          </div>
+            {order.booking_code}
+            {copied ? <Check className="size-3.5 text-success" aria-hidden /> : <Copy className="size-3.5 text-muted" aria-hidden />}
+          </button>
+          <button
+            type="button"
+            onClick={() => loadOrder(true)}
+            disabled={refreshing}
+            className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50"
+            aria-label="Muat ulang status"
+          >
+            <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden />
+          </button>
         </div>
       </div>
 
-      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-4 rounded-xl bg-rose-500/10 border border-rose-400/20 text-rose-300 text-sm"
-          >
-            {error}
-          </motion.div>
-        )}
+      {error && (
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 p-3 text-sm text-danger">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {error}
+        </div>
+      )}
 
-        {isCanceled && (
-          <div className="p-4 rounded-xl bg-slate-900/60 backdrop-blur-xl border border-white/20 text-slate-200 text-sm flex items-start gap-2.5">
-            <XCircle className="w-4.5 h-4.5 mt-0.5 shrink-0" />
-            <span>
-              Pesanan ini <strong>dibatalkan</strong> karena pembayaran tidak
-              diselesaikan dalam batas waktu. Silakan buat pesanan baru.
-            </span>
-          </div>
-        )}
-
-        {/* Ringkasan order */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
-        >
-          <div className="flex items-start justify-between gap-4 mb-5">
-            <div>
-              <Badge tone="blue">{order.package?.category ?? "Studio"}</Badge>
-              <h1 className="text-xl font-bold text-white mt-2 mb-1">
-                {order.package?.name ?? "Paket Foto"}
-              </h1>
-              <p className="text-sm text-slate-400">
-                {order.package?.description ?? ""}
-              </p>
-            </div>
+      {/* 1. Blok status & aksi */}
+      <Card className="overflow-hidden">
+        <div className="space-y-5 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Badge tone={badgeTone} dot>
-              {STATUS_LABEL[status] ?? status}
+              {isCanceled ? "Dibatalkan" : isCompleted ? "Selesai" : paymentLabel}
             </Badge>
+            <span className="text-xs text-muted">{STATUS_LABEL[status] ?? status}</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 pt-5 border-t border-white/10 text-sm">
-            <div>
-              <span className="text-slate-400 block text-xs mb-0.5">
-                Tanggal Sesi
-              </span>
-              <span className="font-bold text-white flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-slate-400" />
-                {order.booking_date_label || formatSessionDate(order.booking_date)} ·{" "}
-                {order.start_time} WIB
-              </span>
-            </div>
-            <div>
-              <span className="text-slate-400 block text-xs mb-0.5">
-                Total Paket
-              </span>
-              <span className="font-bold text-white">
-                Rp {Number(order.total_amount).toLocaleString("id-ID")}
-              </span>
-            </div>
-          </div>
-        </motion.div>
+          {isCanceled ? (
+            <p className="text-sm text-muted">
+              Pesanan ini dibatalkan karena pembayaran tidak diselesaikan dalam batas waktu. Silakan buat pesanan baru.
+            </p>
+          ) : (
+            <dl className="grid grid-cols-3 gap-4">
+              <div>
+                <dt className="text-xs text-muted">Total</dt>
+                <dd className="whitespace-nowrap text-sm font-semibold tabular-nums text-ink sm:text-base">{rupiah(order.total_amount)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Dibayar</dt>
+                <dd className="whitespace-nowrap text-sm font-semibold tabular-nums text-ink sm:text-base">{rupiah(order.total_paid)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Sisa</dt>
+                <dd className={cn("whitespace-nowrap text-sm font-semibold tabular-nums sm:text-base", Number(order.remaining) > 0 ? "text-warning" : "text-success")}>
+                  {rupiah(order.remaining)}
+                </dd>
+              </div>
+            </dl>
+          )}
 
-        {/* Ringkasan pembayaran */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
-        >
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
-              Ringkasan Pembayaran
-            </h2>
-            <Badge
-              tone={
-                order.payment_status === "paid"
-                  ? "emerald"
-                  : order.payment_status === "partially_paid"
-                    ? "blue"
-                    : "amber"
-              }
-            >
-              {
-                order.payment_status === "unpaid"
-                  ? "Belum Bayar"
-                  : order.payment_status === "partially_paid"
-                    ? "DP Terbayar"
-                    : order.payment_status === "paid"
-                      ? "Lunas"
-                      : order.payment_status
-              }
-            </Badge>
-          </div>
-
-          <div className="space-y-2.5 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-400">Total tagihan</span>
-              <span className="font-semibold text-white">
-                Rp {Number(order.total_amount).toLocaleString("id-ID")}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Sudah dibayar</span>
-              <span className="font-semibold text-emerald-400">
-                Rp {Number(order.total_paid).toLocaleString("id-ID")}
-              </span>
-            </div>
-            <div className="flex justify-between pt-3 border-t border-white/10">
-              <span className="font-semibold text-slate-200">Sisa tagihan</span>
-              <span
-                className={`font-extrabold text-lg ${
-                  Number(order.remaining) > 0
-                    ? "text-rose-400"
-                    : "text-emerald-400"
-                }`}
-              >
-                Rp {Number(order.remaining).toLocaleString("id-ID")}
-              </span>
-            </div>
-          </div>
-
-          {/* Countdown */}
           {order.can_pay_initial && order.payment_deadline && (
-            <div className="mt-5 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <Countdown deadline={order.payment_deadline} size={70} />
+            <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <Countdown deadline={order.payment_deadline} size={60} />
               {order.can_extend_deadline && (
-                <button
-                  onClick={handleExtend}
-                  disabled={extending}
-                  className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-blue-400 hover:text-blue-300 hover:underline disabled:opacity-50 transition"
-                >
-                  {extending ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Timer className="w-3.5 h-3.5" />
-                  )}
-                  Perpanjang 15 menit
-                </button>
+                <Button variant="ghost" size="sm" onClick={handleExtend} loading={extending}>
+                  {!extending && <Timer className="size-4" aria-hidden />} Perpanjang 15 menit
+                </Button>
               )}
             </div>
           )}
-        </motion.div>
+        </div>
 
-        {/* Timeline status */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
-        >
-          <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-5">
-            Status Pesanan
-          </h2>
-
-          <div className="space-y-0">
-            {timeline.map((item, i) => (
-              <div key={i} className="flex gap-4">
-                {/* Marker + garis */}
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                      item.done
-                        ? "bg-emerald-500/100 text-white shadow-[0_6px_16px_-6px_rgba(5,150,105,0.7)]"
-                        : "bg-slate-900/60 backdrop-blur-xl text-slate-400"
-                    }`}
-                  >
-                    <item.icon className="w-4 h-4" />
-                  </div>
-                  {i < timeline.length - 1 && (
-                    <div
-                      className={`w-0.5 flex-1 my-1 rounded ${
-                        item.done ? "bg-emerald-400/30" : "bg-white/10"
-                      }`}
-                    />
-                  )}
-                </div>
-
-                {/* Teks */}
-                <div className={`pb-5 ${i === timeline.length - 1 ? "pb-0" : ""}`}>
-                  <p
-                    className={`text-sm font-semibold ${
-                      item.done ? "text-white" : "text-slate-400"
-                    }`}
-                  >
-                    {item.label}
-                  </p>
-                  <p className="text-xs text-slate-400 mt-0.5">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Data pemesan */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
-        >
-          <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4">
-            Data Pemesan
-          </h2>
-          <div className="space-y-3 text-sm">
-            <div className="flex justify-between items-center">
-              <span className="text-slate-400">Nama</span>
-              <span className="text-white font-medium">
-                {order.customer_name}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-400">Email</span>
-              <span className="text-white inline-flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-slate-400" />
-                {order.customer_email}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-400">WhatsApp</span>
-              <span className="text-white inline-flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-slate-400" />
-                {order.customer_phone}
-              </span>
-            </div>
-            {order.notes && (
-              <div className="flex justify-between gap-4">
-                <span className="text-slate-400 shrink-0">Catatan</span>
-                <span className="text-white text-right">{order.notes}</span>
-              </div>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Riwayat pembayaran */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
-        >
-          <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4">
-            Riwayat Pembayaran
-          </h2>
-          {!order.payments || order.payments.length === 0 ? (
-            <p className="text-slate-400 text-sm">Belum ada pembayaran.</p>
-          ) : (
-            <div className="space-y-2.5">
-              {order.payments.map((payment: any) => (
-                <div
-                  key={payment.id}
-                  className="flex items-center justify-between p-3.5 bg-slate-900/60 backdrop-blur-xl rounded-xl border border-white/10"
-                >
-                  <div>
-                    <span className="font-bold text-slate-200 uppercase text-[10px]">
-                      {payment.payment_type}
-                    </span>
-                    <span className="block text-xs text-slate-400">
-                      {payment.payment_method}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="font-bold text-white">
-                      Rp {Number(payment.amount).toLocaleString("id-ID")}
-                    </span>
-                    <span
-                      className={`block text-xs font-bold ${
-                        payment.status === "verified"
-                          ? "text-emerald-400"
-                          : payment.status === "rejected"
-                            ? "text-rose-400"
-                            : "text-amber-400"
-                      }`}
-                    >
-                      {payment.status === "verified"
-                        ? "Terverifikasi"
-                        : payment.status === "rejected"
-                          ? "Dibatalkan"
-                          : "Menunggu"}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </motion.div>
-
-        {/* Aksi pembayaran */}
         {order.can_pay_initial && (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border-2 border-blue-400/25 p-6 shadow-soft text-center"
-          >
-            <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mx-auto mb-3">
-              <Wallet className="w-5.5 h-5.5 text-blue-400" />
+          <div className="flex flex-col gap-3 border-t border-line bg-surface-2/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <span className="block text-xs text-muted">Bayar {initialLabel}</span>
+              <span className="text-xl font-semibold tabular-nums text-ink">{rupiah(order.pending_payment?.amount ?? 0)}</span>
             </div>
-            <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-2">
-              Pembayaran {order.pending_payment?.payment_type === "full" ? "Lunas" : "DP (30%)"}
-            </h2>
-            <p className="text-slate-400 text-sm mb-1">
-              Selesaikan pembayaran{" "}
-              <span className="font-bold text-white">
-                Rp{" "}
-                {Number(order.pending_payment?.amount ?? 0).toLocaleString("id-ID")}
-              </span>{" "}
-              untuk mengonfirmasi pesanan Anda.
-            </p>
-            <p className="text-xs text-slate-400 mb-5">
-              {order.pending_payment?.payment_type === "full"
-                ? "Pembayaran penuh agar tidak ada sisa tagihan."
-                : "Sisa 70% bisa dilunasi nanti via Midtrans atau langsung di studio."}
-            </p>
-            <SpecularButton
-              size="lg"
-              radius={40}
-              tint="#ffffff"
-              tintOpacity={0.04}
-              textColor="#f5f5f5"
-              lineColor="#ffffff"
-              baseColor="#224ad9"
-              intensity={1.25}
-              idleIntensity={0.35}
-              shineSize={10}
-              shineFade={36}
-              thickness={1.8}
-              glow={1}
-              followMouse
-              proximity={170}
-              onClick={handlePayInitial}
-              className="w-full !py-3.5"
-            >
-              Bayar {order.pending_payment?.payment_type === "full" ? "Lunas" : "DP (30%)"} via Midtrans
-            </SpecularButton>
-          </motion.div>
+            <Button size="lg" onClick={handlePayInitial}>
+              Bayar {initialLabel} via Midtrans
+            </Button>
+          </div>
         )}
 
         {order.can_pay_balance && (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border-2 border-emerald-400/25 p-6 shadow-soft text-center"
-          >
-            <div className="w-12 h-12 bg-emerald-500/15 rounded-xl flex items-center justify-center mx-auto mb-3">
-              <Wallet className="w-5.5 h-5.5 text-emerald-400" />
+          <div className="flex flex-col gap-3 border-t border-line bg-surface-2/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <span className="block text-xs text-muted">Pelunasan sisa</span>
+              <span className="text-xl font-semibold tabular-nums text-ink">{rupiah(order.remaining)}</span>
             </div>
-            <h2 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-2">
-              Pelunasan Sisa Tagihan
-            </h2>
-            <p className="text-slate-400 text-sm mb-5">
-              Sisa sebesar{" "}
-              <span className="font-bold text-white">
-                Rp {Number(order.remaining).toLocaleString("id-ID")}
-              </span>{" "}
-              perlu dilunasi sebelum foto dikirim. Bisa juga dilunasi langsung di
-              studio (tunai/transfer).
-            </p>
-            <SpecularButton
-              variant="primary"
-              size="lg"
-              radius={40}
-              tint="#ffffff"
-              tintOpacity={0.04}
-              textColor="#f5f5f5"
-              lineColor="#ffffff"
-              baseColor="#224ad9"
-              intensity={1.25}
-              idleIntensity={0.35}
-              shineSize={10}
-              shineFade={36}
-              thickness={1.8}
-              glow={1}
-              followMouse
-              proximity={170}
-              onClick={handlePayBalance}
-              disabled={paying}
-              className="w-full !py-3.5"
-            >
-              {paying ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Memproses...
-                </>
-              ) : (
-                "Bayar Sisa via Midtrans"
-              )}
-            </SpecularButton>
-          </motion.div>
+            <Button size="lg" onClick={handlePayBalance} loading={paying}>
+              {paying ? "Memproses…" : "Bayar sisa via Midtrans"}
+            </Button>
+          </div>
         )}
 
         {order.is_fully_paid && !isCompleted && (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-emerald-500/10 rounded-2xl border border-emerald-400/25 p-6 text-center"
-          >
-            <div className="w-12 h-12 bg-emerald-500/100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <CheckCircle2 className="w-6 h-6 text-white" />
-            </div>
-            <h2 className="text-sm font-bold text-emerald-800 uppercase tracking-wider mb-2">
-              Pesanan Sudah Lunas
-            </h2>
-            <p className="text-emerald-300 text-sm">
-              Silakan tunggu admin studio mengirim link hasil foto melalui
-              WhatsApp Anda.
+          <div className="flex items-start gap-3 border-t border-line bg-success/5 p-5 text-sm sm:p-6">
+            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
+            <p className="text-muted">
+              <span className="font-medium text-ink">Pesanan sudah lunas.</span> Admin studio akan mengirim link hasil foto ke WhatsApp Anda.
             </p>
-          </motion.div>
+          </div>
         )}
+      </Card>
 
-        {/* ══ ULASAN / RATING ══ */}
-        {isCompleted && order.review && (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-6 shadow-soft"
-          >
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/15 flex items-center justify-center shrink-0">
-                <Star className="w-5 h-5 text-amber-300 fill-amber-300" />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                  Ulasan Anda
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Terima kasih atas ulasan Anda untuk studio ini.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1 mb-3">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Star
-                  key={n}
-                  className={`w-4 h-4 ${
-                    order.review.rating >= n
-                      ? "text-amber-300 fill-amber-300"
-                      : "text-slate-600"
-                  }`}
-                />
-              ))}
-            </div>
-            {order.review.comment && (
-              <p className="text-sm text-slate-300 italic">
-                &quot;{order.review.comment}&quot;
-              </p>
-            )}
-          </motion.div>
-        )}
+      {/* 2. Jadwal & paket */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            {order.package?.category && <p className="text-xs text-muted">{categoryLabel(order.package.category)}</p>}
+            <h1 className="text-xl font-semibold text-ink">{order.package?.name ?? "Paket foto"}</h1>
+            {order.package?.description && <p className="mt-1 text-sm text-muted">{order.package.description}</p>}
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-sm">
+          <span>
+            <span className="text-muted">Jadwal </span>
+            <span className="text-ink">
+              {order.booking_date_label || formatSessionDate(order.booking_date)} · {order.start_time}
+              {order.end_time ? `–${order.end_time}` : ""} WIB
+            </span>
+          </span>
+        </div>
+      </Card>
 
-        {isCompleted && order.can_review && (
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-amber-400/25 p-6 shadow-soft"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/15 flex items-center justify-center shrink-0">
-                <Star className="w-5 h-5 text-amber-300" />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                  Beri Rating Studio
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Bagaimana pengalaman sesi fotomu? Ulasanmu tampil di profil studio.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 mb-5">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-label={`${n} bintang`}
-                  onClick={() => setStarValue(n)}
-                  onMouseEnter={() => setStarHover(n)}
-                  onMouseLeave={() => setStarHover(0)}
-                  className="p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 rounded-lg"
+      {/* Timeline */}
+      <Card className="p-5 sm:p-6">
+        <h2 className="mb-4 text-sm font-medium text-ink">Status pesanan</h2>
+        <ol className="space-y-0">
+          {timeline.map((item, i) => (
+            <li key={item.label} className="flex gap-3">
+              <div className="flex flex-col items-center">
+                <span
+                  className={cn(
+                    "grid size-6 shrink-0 place-items-center rounded-full border",
+                    item.done ? "border-success bg-success text-canvas" : "border-line-strong text-muted",
+                  )}
                 >
-                  <Star
-                    className={`w-8 h-8 transition-colors ${
-                      (starHover || starValue) >= n
-                        ? "text-amber-300 fill-amber-300"
-                        : "text-slate-600 hover:text-slate-400"
-                    }`}
-                  />
-                </button>
-              ))}
-              {starValue > 0 && (
-                <span className="ml-2 text-sm font-semibold text-amber-300">
-                  {starValue}/5
+                  {item.done ? <Check className="size-3.5" aria-hidden /> : <span className="size-1.5 rounded-full bg-current" />}
                 </span>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                  Email / No. WhatsApp (untuk verifikasi)
-                </label>
-                <input
-                  type="text"
-                  value={reviewContact}
-                  onChange={(e) => setReviewContact(e.target.value)}
-                  placeholder="contoh: nama@email.com atau 0812xxxx"
-                  className="w-full px-4 py-3 border border-white/10 rounded-xl text-sm bg-slate-900/60 backdrop-blur-xl focus:ring-2 focus:ring-amber-300/50 focus:border-amber-300/30 outline-none transition placeholder:text-slate-500"
-                />
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Harus sama dengan data yang dipakai saat booking.
-                </p>
+                {i < timeline.length - 1 && <span className={cn("w-px flex-1", item.done ? "bg-success/50" : "bg-line")} />}
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                  Komentar (opsional)
-                </label>
-                <textarea
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  rows={3}
-                  maxLength={500}
-                  placeholder="Ceritakan pengalamanmu di studio ini..."
-                  className="w-full px-4 py-3 border border-white/10 rounded-xl text-sm bg-slate-900/60 backdrop-blur-xl focus:ring-2 focus:ring-amber-300/50 focus:border-amber-300/30 outline-none transition placeholder:text-slate-500 resize-none"
-                />
+              <div className="pb-5">
+                <p className={cn("text-sm", item.done ? "font-medium text-ink" : "text-muted")}>{item.label}</p>
+                {item.desc && <p className="text-xs text-muted">{item.desc}</p>}
               </div>
-            </div>
+            </li>
+          ))}
+        </ol>
+      </Card>
 
-            <SpecularButton
-              size="md"
-              radius={40}
-              tint="#ffffff"
-              tintOpacity={0.04}
-              textColor="#f5f5f5"
-              lineColor="#ffffff"
-              baseColor="#224ad9"
-              intensity={1.25}
-              idleIntensity={0.35}
-              shineSize={10}
-              shineFade={36}
-              thickness={1.8}
-              glow={1}
-              followMouse
-              proximity={170}
-              onClick={handleSubmitReview}
-              disabled={submittingReview || !starValue}
-              className="w-full mt-4 !py-3"
-            >
-              {submittingReview ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Menyimpan...
-                </>
-              ) : (
-                <>
-                  <Star className="w-4 h-4" /> Kirim Rating
-                </>
-              )}
-            </SpecularButton>
-          </motion.div>
-        )}
+      {/* Data pemesan & riwayat bayar */}
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Card className="p-5 sm:p-6">
+          <h2 className="mb-3 text-sm font-medium text-ink">Data pemesan</h2>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted">Nama</dt>
+              <dd className="truncate text-ink">{order.customer_name}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted">Email</dt>
+              <dd className="truncate text-ink">{order.customer_email}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted">WhatsApp</dt>
+              <dd className="text-ink">{order.customer_phone}</dd>
+            </div>
+            {order.notes && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Catatan</dt>
+                <dd className="text-right text-ink">{order.notes}</dd>
+              </div>
+            )}
+          </dl>
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <h2 className="mb-3 text-sm font-medium text-ink">Riwayat pembayaran</h2>
+          {!order.payments || order.payments.length === 0 ? (
+            <p className="text-sm text-muted">Belum ada pembayaran.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {order.payments.map((payment: any) => (
+                <li key={payment.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <div>
+                    <span className="text-sm text-ink">{PAYMENT_TYPE_LABEL[payment.payment_type] ?? payment.payment_type}</span>
+                    {payment.payment_method && <span className="block text-xs text-muted">{payment.payment_method}</span>}
+                  </div>
+                  <div className="text-right">
+                    <span className="block text-sm tabular-nums text-ink">{rupiah(payment.amount)}</span>
+                    <Badge
+                      tone={payment.status === "verified" ? "success" : payment.status === "rejected" ? "danger" : "warning"}
+                      className="mt-1"
+                    >
+                      {payment.status === "verified" ? "Terverifikasi" : payment.status === "rejected" ? "Dibatalkan" : "Menunggu"}
+                    </Badge>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
       </div>
-    </div>
+
+      {/* Ulasan yang sudah dikirim */}
+      {isCompleted && order.review && (
+        <Card className="p-5 sm:p-6">
+          <h2 className="mb-2 text-sm font-medium text-ink">Ulasan Anda</h2>
+          <div className="flex items-center gap-0.5" aria-label={`${order.review.rating} dari 5 bintang`}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Star key={n} aria-hidden className={order.review.rating >= n ? "size-4 fill-accent text-accent" : "size-4 text-line-strong"} />
+            ))}
+          </div>
+          {order.review.comment && <p className="mt-2 text-sm text-muted">“{order.review.comment}”</p>}
+        </Card>
+      )}
+
+      {/* Form ulasan */}
+      {isCompleted && order.can_review && (
+        <Card className="space-y-4 p-5 sm:p-6">
+          <div>
+            <h2 className="text-sm font-medium text-ink">Beri ulasan</h2>
+            <p className="text-xs text-muted">Ulasan Anda tampil di profil studio.</p>
+          </div>
+          <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={starValue === n}
+                aria-label={`${n} bintang`}
+                onClick={() => setStarValue(n)}
+                onMouseEnter={() => setStarHover(n)}
+                onMouseLeave={() => setStarHover(0)}
+                className="rounded-lg p-1"
+              >
+                <Star
+                  aria-hidden
+                  className={cn(
+                    "size-7 transition-colors",
+                    (starHover || starValue) >= n ? "fill-accent text-accent" : "text-line-strong hover:text-muted",
+                  )}
+                />
+              </button>
+            ))}
+            {starValue > 0 && <span className="ml-2 text-sm text-muted tabular-nums">{starValue}/5</span>}
+          </div>
+          <Field label="Email / No. WhatsApp (untuk verifikasi)" htmlFor="review_contact" hint="Harus sama dengan data yang dipakai saat booking.">
+            <Input
+              id="review_contact"
+              type="text"
+              value={reviewContact}
+              onChange={(e) => setReviewContact(e.target.value)}
+              placeholder="nama@email.com atau 0812xxxx"
+            />
+          </Field>
+          <Field label="Komentar (opsional)" htmlFor="review_comment">
+            <Textarea
+              id="review_comment"
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+              rows={3}
+              maxLength={500}
+              className="resize-none"
+              placeholder="Ceritakan pengalaman Anda di studio ini"
+            />
+          </Field>
+          <Button onClick={handleSubmitReview} loading={submittingReview} disabled={!starValue}>
+            Kirim ulasan
+          </Button>
+        </Card>
+      )}
+    </Container>
   );
 }

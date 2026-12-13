@@ -59,7 +59,7 @@ export default function Countdown({
   const label = `${m}:${s.toString().padStart(2, "0")}`;
 
   const urgent = seconds <= 120;
-  const color = urgent ? "#fb7185" : "#fbbf24";
+  const color = urgent ? "var(--danger)" : "var(--warning)";
 
   return (
     <div className="flex items-center gap-3">
@@ -72,7 +72,7 @@ export default function Countdown({
             fill="none"
             stroke="currentColor"
             strokeWidth={4}
-            className="text-white/10"
+            className="text-line-strong"
           />
           <motion.circle
             cx={size / 2}
@@ -90,9 +90,7 @@ export default function Countdown({
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
           <span
-            className={`font-bold tabular-nums text-sm ${
-              urgent ? "text-rose-400" : "text-amber-400"
-            }`}
+            className={`text-sm font-semibold tabular-nums ${urgent ? "text-danger" : "text-warning"}`}
           >
             {label}
           </span>
@@ -100,8 +98,8 @@ export default function Countdown({
       </div>
 
       <div className="text-xs">
-        <p className="font-semibold text-slate-200">Sisa waktu pembayaran</p>
-        <p className="text-slate-400">
+        <p className="font-medium text-ink">Sisa waktu pembayaran</p>
+        <p className="text-muted">
           {expired
             ? "Waktu habis — booking dibatalkan otomatis"
             : "Selesaikan sebelum slot kembali tersedia"}
