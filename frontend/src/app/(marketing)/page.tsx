@@ -37,7 +37,7 @@ const FEATURES = [
   {
     tag: "Integrasi WhatsApp",
     title: "Notifikasi & File Delivery",
-    desc: "Konfirmasi booking terkirim otomatis ke WhatsApp klien. Setelah sesi, tempel tautan Google Drive di dashboard dan sistem mengirimkannya ke klien.",
+    desc: "Konfirmasi booking dan pengingat sehari sebelum sesi terkirim otomatis ke WhatsApp klien. Setelah sesi, tempel tautan Google Drive di dashboard dan sistem mengirimkannya ke klien.",
   },
   {
     tag: "Pembukuan studio",

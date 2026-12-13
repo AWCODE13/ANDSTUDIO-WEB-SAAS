@@ -203,7 +203,7 @@ class BookingWANotificationService
         $nominalDpStr = 'Rp ' . number_format($paidAmount, 0, ',', '.');
 
         // URL detail booking (public link — sesuaikan dengan route Anda)
-        $bookingUrl = url("/bookings/{$booking->booking_code}");
+        $bookingUrl = self::orderUrl($booking);
 
         if ($isPaid) {
             $header = "Halo {$booking->customer_name}! 👋";
@@ -255,5 +255,57 @@ class BookingWANotificationService
         return "Halo {$namaCustomer}, salam dari {$namaStudio}! 👋\n\n"
              . "Terima kasih sudah melakukan booking paket *{$namaPaket}* dengan kode *#{$kodeBooking}* pada jadwal *{$jadwalStr}*. DP sebesar *{$nominalDpStr}* sudah kami terima dan terkonfirmasi. ✨\n\n"
              . "Apakah ada yang ingin ditanyakan atau dikonsultasikan terkait persiapan fotonya kak? 🙏";
+    }
+
+    /**
+     * Link halaman pesanan publik (frontend), mis. https://andstudio.id/pesanan/FS-ABCD-1312.
+     */
+    public static function orderUrl(Booking $booking): string
+    {
+        return rtrim((string) config('app.public_url'), '/') . '/pesanan/' . $booking->booking_code;
+    }
+
+    /**
+     * Pengingat H-1 ke klien: jadwal, alamat studio, sisa tagihan, dan link pesanan.
+     */
+    public static function sendSessionReminder(Booking $booking): bool
+    {
+        $phone = FonnteService::normalizePhone((string) $booking->customer_phone);
+        if ($phone === '') {
+            Log::warning("Pengingat H-1: nomor tidak valid untuk booking #{$booking->id}");
+            return false;
+        }
+
+        $booking->loadMissing(['package', 'tenant']);
+
+        $tanggal = Carbon::parse($booking->booking_date)->locale('id')->translatedFormat('l, d F Y');
+        $jam = substr((string) $booking->start_time, 0, 5) . ' - ' . substr((string) $booking->end_time, 0, 5) . ' WIB';
+        $studio = $booking->tenant?->name ?? 'studio';
+        $sisa = max(0, $booking->totalTagihan() - (float) $booking->paid_amount);
+
+        $lines = [
+            "Halo {$booking->customer_name}, ini pengingat sesi foto Anda *besok* di *{$studio}*.",
+            '',
+            "Paket: {$booking->package?->name}",
+            "Jadwal: {$tanggal}, {$jam}",
+        ];
+        if ($booking->tenant?->address) {
+            $lines[] = "Alamat: {$booking->tenant->address}";
+        }
+        $lines[] = "Kode pesanan: {$booking->booking_code}";
+        $lines[] = '';
+        $lines[] = $sisa > 0
+            ? 'Sisa pembayaran Rp ' . number_format($sisa, 0, ',', '.') . '. Bisa dibayar lewat link di bawah atau di studio.'
+            : 'Pembayaran sudah lunas.';
+        $lines[] = 'Mohon datang 10 menit sebelum jadwal.';
+        $lines[] = '';
+        $lines[] = 'Detail pesanan: ' . self::orderUrl($booking);
+
+        try {
+            return FonnteService::send($phone, implode("\n", $lines));
+        } catch (\Throwable $e) {
+            Log::error("Pengingat H-1 booking #{$booking->id} gagal: " . $e->getMessage());
+            return false;
+        }
     }
 }
