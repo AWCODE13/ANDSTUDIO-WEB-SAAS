@@ -12,9 +12,10 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={`Ganti ke tema ${next}`}
       title={`Tema ${next}`}
-      className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+      aria-pressed={theme === "dark"}
+      className="grid size-11 place-items-center rounded-[10px] border border-line bg-surface text-ink transition-colors hover:bg-surface-2"
     >
-      {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      {theme === "dark" ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
     </button>
   );
 }
