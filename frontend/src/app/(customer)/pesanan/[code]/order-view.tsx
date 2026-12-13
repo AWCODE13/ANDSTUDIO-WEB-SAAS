@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Check, CheckCircle2, Copy, RefreshCw, Star, Timer, XCircle } from "lucide-react";
 import Countdown from "@/components/Countdown";
 import { Skeleton } from "@/components/Skeleton";
+import { RescheduleSection } from "@/components/booking/RescheduleSection";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -86,6 +87,7 @@ export default function OrderView({
   const [reviewContact, setReviewContact] = useState("");
   const [reviewComment, setReviewComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const loadOrder = useCallback(
     async (silent = false) => {
@@ -459,6 +461,23 @@ export default function OrderView({
             </span>
           </span>
         </div>
+        {notice && (
+          <p role="status" className="mt-4 flex items-start gap-2 rounded-[10px] border border-success/30 bg-success/10 p-3 text-sm text-ink">
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+            {notice}
+          </p>
+        )}
+        <RescheduleSection
+          code={code}
+          canReschedule={Boolean(order.can_reschedule)}
+          used={Boolean(order.reschedule_used)}
+          deadline={order.reschedule_deadline ?? null}
+          paid={!isCanceled && !isCompleted && (order.payment_status === "partially_paid" || order.payment_status === "paid")}
+          onDone={(message) => {
+            setNotice(message);
+            loadOrder(true);
+          }}
+        />
       </Card>
 
       {/* Timeline */}

@@ -32,7 +32,13 @@ export default function PembatalanPage() {
       </LegalSection>
 
       <LegalSection id="pindah-jadwal" title="3. Pindah jadwal">
-        <p>Pindah jadwal belum tersedia lewat situs. Hubungi studio untuk mengatur jadwal baru selama jamnya masih kosong.</p>
+        <ul>
+          <li>Pesanan yang sudah dibayar (sebagian atau lunas) bisa dipindah sendiri 1 kali lewat halaman pesanan.</li>
+          <li>Batasnya 24 jam sebelum jadwal sesi, dan hanya ke jam yang masih kosong di paket yang sama.</li>
+          <li>Untuk memastikan yang memindah adalah pemesan, Anda diminta mengisi 4 digit terakhir nomor WhatsApp pemesan.</li>
+          <li>Jam lama dibuka lagi untuk orang lain. Anda dan studio mendapat pesan WhatsApp berisi jadwal baru.</li>
+          <li>Lewat dari batas itu, atau untuk pindah jadwal kedua kalinya, hubungi studio.</li>
+        </ul>
       </LegalSection>
 
       <LegalSection id="studio-batal" title="4. Jika studio membatalkan">

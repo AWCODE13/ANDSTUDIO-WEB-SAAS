@@ -461,6 +461,17 @@ export const api = {
       { method: "POST" }
     ),
 
+  // Jam kosong untuk pindah jadwal (paket yang sama)
+  getRescheduleSlots: (code: string) =>
+    fetchAPI<{ slots: Record<string, { id: number; start_time: string; end_time: string }[]> }>(`/pesanan/${code}/jadwal`),
+
+  // Pindah jadwal mandiri (maks 1x, paling lambat 24 jam sebelum sesi)
+  reschedule: (code: string, body: { booking_slot_id: number; phone_last4: string }) =>
+    fetchAPI<{ booking_date: string; start_time: string; end_time: string }>(`/pesanan/${code}/reschedule`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
   // Perpanjang batas waktu pembayaran
   extendDeadline: (code: string) =>
     fetchAPI<{ payment_deadline: string; message: string }>(
