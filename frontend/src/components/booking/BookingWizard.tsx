@@ -312,6 +312,19 @@ export function BookingWizard({
             {loading ? "Memproses…" : `Bayar ${rupiah(payNow)}`}
           </Button>
         )}
+        {step === 4 && (
+          <p className="mt-2 text-center text-xs text-muted">
+            Dengan membayar, Anda menyetujui{" "}
+            <a href="/syarat" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">
+              Syarat & Ketentuan
+            </a>{" "}
+            dan{" "}
+            <a href="/pembatalan" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">
+              aturan pembatalan
+            </a>
+            .
+          </p>
+        )}
       </div>
     </form>
   );

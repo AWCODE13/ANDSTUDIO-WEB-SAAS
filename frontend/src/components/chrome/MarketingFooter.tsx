@@ -11,6 +11,9 @@ const LINKS: { label: string; href: string; external?: boolean }[] = [
   { label: "Tentang", href: "/tentang" },
   { label: "FAQ", href: "/faq" },
   { label: "Cek Pesanan", href: "/pesanan" },
+  { label: "Syarat", href: "/syarat" },
+  { label: "Privasi", href: "/privasi" },
+  { label: "Pembatalan & Refund", href: "/pembatalan" },
   { label: "Masuk Dashboard", href: `${appUrl}/login`, external: true },
 ];
 
