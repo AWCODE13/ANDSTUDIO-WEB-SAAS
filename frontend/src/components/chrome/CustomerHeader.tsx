@@ -35,7 +35,7 @@ export function CustomerHeader() {
         <div className="flex items-center gap-1">
           <Link
             href="/pesanan"
-            className="inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
           >
             <Search className="size-4" aria-hidden />
             Cek Pesanan
@@ -54,7 +54,7 @@ export function CustomerHeaderFallback() {
       <Container size="lg" className="flex h-14 items-center justify-between gap-4">
         <Wordmark />
         <div className="flex items-center gap-1">
-          <Link href="/pesanan" className="inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-muted">
+          <Link href="/pesanan" className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 text-sm font-medium text-muted">
             <Search className="size-4" aria-hidden />
             Cek Pesanan
           </Link>
