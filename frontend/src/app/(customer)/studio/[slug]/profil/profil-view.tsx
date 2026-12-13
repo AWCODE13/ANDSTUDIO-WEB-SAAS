@@ -1,20 +1,30 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Camera,
-  Clock,
-  ExternalLink,
-  Mail,
-  MapPin,
-  Phone,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, Camera, Clock, Mail, MapPin, Phone, Star } from "lucide-react";
 import { api, resolveMediaUrl, instagramHandle, type StudioReview } from "@/lib/api";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { useStudioChrome } from "@/context/StudioChromeContext";
 import { Skeleton } from "@/components/Skeleton";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Section";
+import { StateMessage } from "@/components/ui/StateMessage";
+import { Reveal } from "@/components/motion/Reveal";
+
+function InfoRow({ icon: Icon, label, children }: { icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 py-4">
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+      <div className="min-w-0">
+        <span className="block text-xs text-muted">{label}</span>
+        <span className="text-sm text-ink">{children}</span>
+      </div>
+    </div>
+  );
+}
 
 export default function StudioProfileView({
   params,
@@ -22,6 +32,7 @@ export default function StudioProfileView({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
+  const { setStudio } = useStudioChrome();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [reviews, setReviews] = useState<{
@@ -44,32 +55,28 @@ export default function StudioProfileView({
       .catch(() => undefined);
   }, [slug]);
 
+  useEffect(() => {
+    if (data?.tenant?.name) setStudio({ name: data.tenant.name, slug });
+    return () => setStudio(null);
+  }, [data, slug, setStudio]);
+
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center bg-[#0b1220] p-8 rounded-2xl shadow-soft border border-white/10">
-          <Camera className="w-12 h-12 text-slate-200 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">
-            Profil tidak ditemukan
-          </h2>
-          <p className="text-slate-400 mb-6">{error}</p>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-500 hover:bg-blue-400 text-white rounded-xl text-sm font-semibold transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
-          </Link>
-        </div>
-      </div>
+      <StateMessage
+        icon={Camera}
+        title="Profil tidak ditemukan"
+        description={error}
+        actions={<Button href="/">Ke beranda</Button>}
+      />
     );
   }
 
   if (!data) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Skeleton className="h-56 w-full rounded-3xl mb-8" />
-        <Skeleton className="h-40 w-full rounded-2xl" />
-      </div>
+      <Container size="md" className="py-12">
+        <Skeleton className="mb-8 h-48 w-full rounded-card" />
+        <Skeleton className="h-40 w-full rounded-card" />
+      </Container>
     );
   }
 
@@ -80,289 +87,131 @@ export default function StudioProfileView({
   const rating = reviews.rating ?? t.rating ?? null;
   const reviewsCount = reviews.reviews_count ?? t.reviews_count ?? 0;
   const hasRating = reviewsCount > 0 && rating !== null;
-
-  // Handle Instagram untuk ditampilkan sebagai link.
   const igHandle = instagramHandle(t.instagram_url);
 
   return (
-    <div className="relative">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-96 mesh-bg" />
+    <Container size="md" className="py-10 sm:py-14">
+      <Link href={`/studio/${slug}`} className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden /> Kembali ke katalog
+      </Link>
 
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <Link
-          href={`/studio/${slug}`}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-blue-400 transition-colors mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" /> Kembali ke Katalog
-        </Link>
-
-        {/* Kartu profil utama */}
-        <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-          <div className="relative h-40 sm:h-48 overflow-hidden">
-            {logo ? (
-              <Image
-                src={logo}
-                alt={t.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 768px"
-                className="object-cover"
-              />
+      {/* Identitas */}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-card border border-line bg-surface">
+          {logo ? (
+            <Image src={logo} alt={`Logo ${t.name}`} width={96} height={96} className="size-full object-cover" />
+          ) : (
+            <Camera className="size-8 text-muted" aria-hidden />
+          )}
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{t.name}</h1>
+          <p className="inline-flex items-center gap-1.5 text-sm text-muted">
+            {hasRating ? (
+              <>
+                <Star className="size-4 fill-accent text-accent" aria-hidden />
+                <span className="font-medium text-ink">{Number(rating).toFixed(1)}</span> · {reviewsCount} ulasan
+              </>
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500" />
+              "Belum ada ulasan"
             )}
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"
-              aria-hidden
-            />
-          </div>
+          </p>
+        </div>
+      </div>
 
-          <div className="p-6 sm:p-8 -mt-12 relative">
-            {/* Logo utama */}
-            <div className="w-28 h-28 rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 shadow-xl flex items-center justify-center shrink-0">
-              {logo ? (
-                <Image
-                  src={logo}
-                  alt={`Logo ${t.name}`}
-                  width={112}
-                  height={112}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <Camera className="w-10 h-10 text-slate-400" />
-              )}
-            </div>
+      {t.booking_policy && <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">{t.booking_policy}</p>}
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                {t.name}
-              </h1>
-              {hasRating ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 text-sm font-semibold ring-1 ring-inset ring-amber-300/25">
-                  <Star className="w-4 h-4 fill-amber-300" />
-                  {Number(rating).toFixed(1)}
-                  <span className="text-amber-300/70 font-normal">
-                    ({reviewsCount} ulasan)
-                  </span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-slate-400 text-sm font-medium bg-white/[0.04] ring-1 ring-inset ring-white/10">
-                  Belum ada rating
-                </span>
-              )}
-            </div>
+      {/* Info kontak */}
+      <Card className="mt-8 divide-y divide-line px-5">
+        {t.address && (
+          <InfoRow icon={MapPin} label="Alamat">
+            {t.address}
+          </InfoRow>
+        )}
+        {(t.operational_start || t.operational_end) && (
+          <InfoRow icon={Clock} label="Jam operasional">
+            {String(t.operational_start ?? "").substring(0, 5)} – {String(t.operational_end ?? "").substring(0, 5)} WIB
+          </InfoRow>
+        )}
+        {t.phone && (
+          <InfoRow icon={Phone} label="WhatsApp">
+            <a href={`https://wa.me/${String(t.phone).replace(/^\+/, "")}`} className="hover:text-accent">
+              {t.phone}
+            </a>
+          </InfoRow>
+        )}
+        {t.email && (
+          <InfoRow icon={Mail} label="Email">
+            <a href={`mailto:${t.email}`} className="break-all hover:text-accent">
+              {t.email}
+            </a>
+          </InfoRow>
+        )}
+        {t.instagram_url && (
+          <InfoRow icon={InstagramIcon} label="Instagram">
+            <a href={t.instagram_url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+              @{igHandle}
+            </a>
+          </InfoRow>
+        )}
+      </Card>
 
-            {t.booking_policy && (
-              <p className="text-slate-400 text-sm mt-3 max-w-2xl leading-relaxed">
-                {t.booking_policy}
-              </p>
-            )}
+      <div className="mt-6">
+        <Button href={`/studio/${slug}`}>Lihat paket</Button>
+      </div>
 
-            {/* Detail info */}
-            <div className="grid sm:grid-cols-2 gap-3 mt-6">
-              {t.address && (
-                <div className="flex items-start gap-3 bg-slate-900/60 backdrop-blur-sm border border-slate-800 p-4 rounded-xl">
-                  <MapPin className="w-4 h-4 text-blue-400 mt-0.5 shrink-0" />
-                  <div>
-                    <span className="block text-[11px] text-slate-400">Alamat</span>
-                    <span className="text-sm text-white">{t.address}</span>
-                  </div>
-                </div>
-              )}
-
-              {t.phone && (
-                <div className="flex items-start gap-3 bg-slate-900/60 backdrop-blur-sm border border-slate-800 p-4 rounded-xl">
-                  <Phone className="w-4 h-4 text-cyan-400 mt-0.5 shrink-0" />
-                  <div>
-                    <span className="block text-[11px] text-slate-400">
-                      WhatsApp
-                    </span>
-                    <a
-                      href={`https://wa.me/${String(t.phone).replace(/^\+/, "")}`}
-                      className="text-sm text-white hover:text-cyan-300 transition-colors"
-                    >
-                      {t.phone}
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              {t.email && (
-                <div className="flex items-start gap-3 bg-slate-900/60 backdrop-blur-sm border border-slate-800 p-4 rounded-xl">
-                  <Mail className="w-4 h-4 text-violet-400 mt-0.5 shrink-0" />
-                  <div>
-                    <span className="block text-[11px] text-slate-400">Email</span>
-                    <a
-                      href={`mailto:${t.email}`}
-                      className="text-sm text-white hover:text-violet-300 transition-colors break-all"
-                    >
-                      {t.email}
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              {t.instagram_url && (
-                <div className="flex items-start gap-3 bg-slate-900/60 backdrop-blur-sm border border-slate-800 p-4 rounded-xl">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4 text-pink-400 mt-0.5 shrink-0"
-                    aria-hidden="true"
-                  >
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                  </svg>
-                  <div>
-                    <span className="block text-[11px] text-slate-400">
-                      Instagram
-                    </span>
-                    <a
-                      href={t.instagram_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-semibold text-pink-300 hover:text-pink-200 underline decoration-pink-400/40 underline-offset-4 transition-colors break-all"
-                    >
-                      @{igHandle}
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              {(t.operational_start || t.operational_end) && (
-                <div className="flex items-start gap-3 bg-slate-900/60 backdrop-blur-sm border border-slate-800 p-4 rounded-xl">
-                  <Clock className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
-                  <div>
-                    <span className="block text-[11px] text-slate-400">
-                      Jam Operasional
-                    </span>
-                    <span className="text-sm text-white">
-                      {String(t.operational_start ?? "").substring(0, 5)} –{" "}
-                      {String(t.operational_end ?? "").substring(0, 5)} WIB
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Aksi: Instagram + katalog */}
-            <div className="flex flex-col sm:flex-row gap-3 mt-7">
-              {t.instagram_url && (
-                <a
-                  href={t.instagram_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white rounded-xl text-sm font-semibold shadow-[0_12px_30px_-14px_rgba(236,72,153,0.9)] hover:shadow-[0_16px_38px_-14px_rgba(236,72,153,1)] transition-shadow"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4"
-                    aria-hidden="true"
-                  >
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                  </svg> Kunjungi Instagram
-                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                </a>
-              )}
-              <Link
-                href={`/studio/${slug}`}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/[0.06] text-white rounded-xl text-sm font-semibold ring-1 ring-inset ring-white/20 hover:bg-white/[0.12] hover:ring-white/30 transition-colors"
-              >
-                Lihat Paket
-              </Link>
-            </div>
-          </div>
+      {/* Ulasan */}
+      <section className="mt-16">
+        <div className="mb-6 flex items-baseline justify-between gap-3">
+          <h2 className="text-xl font-semibold text-ink">Ulasan pelanggan</h2>
+          {hasRating && (
+            <span className="text-sm text-muted">
+              {Number(rating).toFixed(1)} dari 5 · {reviewsCount} ulasan
+            </span>
+          )}
         </div>
 
-        {/* ══ ULASAN PELANGGAN ══ */}
-        <div className="mt-8 bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-3xl p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <h2 className="text-lg font-bold text-white">Ulasan Pelanggan</h2>
-            {hasRating ? (
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300">
-                <Star className="w-4 h-4 fill-amber-300" />
-                {Number(rating).toFixed(1)}
-                <span className="text-slate-400 font-normal">
-                  · {reviewsCount} ulasan
-                </span>
-              </span>
-            ) : (
-              <span className="text-sm text-slate-400">Belum ada rating</span>
-            )}
-          </div>
-
-          {reviews.reviews.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-8 px-4 bg-white/[0.03] border border-dashed border-white/10 rounded-2xl">
-              Belum ada ulasan. Rating akan muncul setelah pelanggan pertama
-              menyelesaikan sesi foto di studio ini.
-            </p>
-          ) : (
-            <div className="grid sm:grid-cols-2 gap-3">
-              {reviews.reviews.map((review) => (
-                <div
-                  key={review.id}
-                  className="bg-white/[0.03] border border-white/10 rounded-2xl p-4"
-                >
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="text-sm font-semibold text-white truncate">
-                      {review.customer_name}
-                    </span>
-                    <div className="flex items-center gap-0.5 shrink-0">
+        {reviews.reviews.length === 0 ? (
+          <p className="rounded-card border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
+            Belum ada ulasan. Rating muncul setelah pelanggan pertama menyelesaikan sesi foto di studio ini.
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {reviews.reviews.map((review, i) => (
+              <Reveal key={review.id} delay={Math.min(i, 5) * 0.04}>
+                <Card className="h-full p-5">
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <span className="truncate text-sm font-medium text-ink">{review.customer_name}</span>
+                    <span className="flex shrink-0 items-center gap-0.5" aria-label={`${review.rating} dari 5 bintang`}>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Star
                           key={n}
-                          className={`w-3.5 h-3.5 ${
-                            review.rating >= n
-                              ? "text-amber-300 fill-amber-300"
-                              : "text-slate-600"
-                          }`}
+                          aria-hidden
+                          className={review.rating >= n ? "size-3.5 fill-accent text-accent" : "size-3.5 text-line-strong"}
                         />
                       ))}
-                    </div>
+                    </span>
                   </div>
-
-                  {review.comment && (
-                    <p className="text-sm text-slate-300 leading-relaxed">
-                      &quot;{review.comment}&quot;
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-slate-500">
-                    {review.package_name && (
-                      <span className="truncate max-w-[60%]">
-                        {review.package_name}
-                      </span>
-                    )}
-                    {review.created_at && (
-                      <span>
-                        ·{" "}
-                        {new Date(review.created_at).toLocaleDateString("id-ID", {
+                  {review.comment && <p className="text-sm leading-relaxed text-muted">“{review.comment}”</p>}
+                  <p className="mt-3 text-xs text-muted/80">
+                    {[
+                      review.package_name,
+                      review.created_at &&
+                        new Date(review.created_at).toLocaleDateString("id-ID", {
                           day: "2-digit",
                           month: "short",
                           year: "numeric",
-                        })}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+                        }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </Card>
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </section>
+    </Container>
   );
 }
