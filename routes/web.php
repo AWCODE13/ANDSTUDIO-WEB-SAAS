@@ -65,7 +65,6 @@ Route::middleware('auth')->prefix('notifications')->name('notifications.')->grou
 // 4. Modul Tenant Admin (Studio Area)
 Route::prefix('app')->middleware(['auth', SubscriptionGate::class])->group(function () {
     // Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');
 
     // Katalog Paket
     Route::resource('packages', PackageController::class)->names('tenant.packages');
@@ -97,27 +96,19 @@ Route::prefix('app')->middleware(['auth', SubscriptionGate::class])->group(funct
     Route::patch('/payments/{payment}/verify', [DashboardController::class, 'verifyPayment'])->name('tenant.payments.verify');
 
     // Laporan Keuangan
-    Route::resource('expenses', ExpenseController::class)->only(['index', 'store', 'destroy'])->names('tenant.expenses');
 
     // Plan & Tagihan
-    Route::get('/billing', [BillingController::class, 'index'])->name('tenant.billing.index');
-    Route::match(['get', 'post'], '/billing/checkout', [BillingController::class, 'checkout'])->name('tenant.billing.checkout');
-    Route::delete('/billing/invoice/{invoice}', [BillingController::class, 'cancelInvoice'])->name('tenant.billing.cancel');
 
     // Profil Studio & Akun Admin
     Route::get('/profile', [ProfileController::class, 'edit'])->name('tenant.profile.edit');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('tenant.profile.update');
     Route::put('/profile/account', [ProfileController::class, 'updateAccount'])->name('tenant.profile.account');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('tenant.profile.password');
 
     // Pengaturan Tampilan & Bahasa
     Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'show'])->name('tenant.settings');
     Route::put('/settings', [\App\Http\Controllers\SettingsController::class, 'update'])->name('tenant.settings.update');
-    Route::put('/settings/bank', [\App\Http\Controllers\SettingsController::class, 'bank'])->name('tenant.settings.bank');
 
     // Penarikan Saldo (Withdrawals)
-    Route::get('/withdrawals', [TenantWithdrawalController::class, 'index'])->name('tenant.withdrawals.index');
-    Route::post('/withdrawals', [TenantWithdrawalController::class, 'store'])->name('tenant.withdrawals.store');
 
     // Data & Riwayat Pelanggan
     Route::get('/pelanggan', [CustomerController::class, 'index'])->name('tenant.customers.index');
@@ -127,11 +118,27 @@ Route::prefix('app')->middleware(['auth', SubscriptionGate::class])->group(funct
     Route::post('/ulasan/{review}/hapus', [TenantReviewController::class, 'requestDeletion'])->name('tenant.reviews.request-deletion');
 
     // Riwayat Login (Aktivitas Masuk)
-    Route::get('/login-activity', [LoginActivityController::class, 'index'])->name('tenant.login-activity');
 
     // Analytics & Laporan (Tenant)
-    Route::get('/analytics', [\App\Http\Controllers\TenantAdmin\AnalyticsController::class, 'index'])->name('tenant.analytics');
-    Route::post('/analytics/export', [\App\Http\Controllers\TenantAdmin\AnalyticsController::class, 'export'])->name('tenant.analytics.export');
+    // Khusus pemilik studio: keuangan, langganan, rekening, profil studio, staf.
+    // Staf diarahkan ke daftar reservasi (lihat App\Http\Middleware\OwnerOnly).
+    Route::middleware(\App\Http\Middleware\OwnerOnly::class)->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');
+        Route::resource('expenses', ExpenseController::class)->only(['index', 'store', 'destroy'])->names('tenant.expenses');
+        Route::get('/billing', [BillingController::class, 'index'])->name('tenant.billing.index');
+        Route::match(['get', 'post'], '/billing/checkout', [BillingController::class, 'checkout'])->name('tenant.billing.checkout');
+        Route::delete('/billing/invoice/{invoice}', [BillingController::class, 'cancelInvoice'])->name('tenant.billing.cancel');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('tenant.profile.update');
+        Route::put('/settings/bank', [\App\Http\Controllers\SettingsController::class, 'bank'])->name('tenant.settings.bank');
+        Route::get('/withdrawals', [TenantWithdrawalController::class, 'index'])->name('tenant.withdrawals.index');
+        Route::post('/withdrawals', [TenantWithdrawalController::class, 'store'])->name('tenant.withdrawals.store');
+        Route::get('/login-activity', [LoginActivityController::class, 'index'])->name('tenant.login-activity');
+        Route::get('/analytics', [\App\Http\Controllers\TenantAdmin\AnalyticsController::class, 'index'])->name('tenant.analytics');
+        Route::post('/analytics/export', [\App\Http\Controllers\TenantAdmin\AnalyticsController::class, 'export'])->name('tenant.analytics.export');
+        Route::get('/staf', [\App\Http\Controllers\TenantAdmin\StaffController::class, 'index'])->name('tenant.staff.index');
+        Route::post('/staf', [\App\Http\Controllers\TenantAdmin\StaffController::class, 'store'])->name('tenant.staff.store');
+        Route::delete('/staf/{id}', [\App\Http\Controllers\TenantAdmin\StaffController::class, 'destroy'])->whereNumber('id')->name('tenant.staff.destroy');
+    });
 });
 
 // 5. Webhook Midtrans (tidak perlu auth)

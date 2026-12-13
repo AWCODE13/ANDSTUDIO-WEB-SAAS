@@ -40,4 +40,10 @@ class User extends Authenticatable
     {
         return $this->role === 'tenant_admin';
     }
+
+    /** Staf studio: akses operasional (pesanan, jadwal, paket), tanpa keuangan & pengaturan studio. */
+    public function isStaff(): bool
+    {
+        return $this->role === 'staff';
+    }
 }

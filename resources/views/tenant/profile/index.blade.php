@@ -10,7 +10,8 @@
     </div>
 
     <div class="grid lg:grid-cols-2 gap-6">
-        <!-- Profil Studio -->
+        <!-- Profil Studio (khusus pemilik) -->
+        @unless (Auth::user()->isStaff())
         <form method="POST" action="{{ route('tenant.profile.update') }}" enctype="multipart/form-data"
               class="bg-base-100 rounded-2xl border border-base-300 p-6 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)]">
             @csrf
@@ -102,6 +103,7 @@
                 </button>
             </div>
         </form>
+        @endunless
 
         <div class="space-y-6">
             <!-- Akun Admin -->

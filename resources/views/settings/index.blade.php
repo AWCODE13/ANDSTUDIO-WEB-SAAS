@@ -67,8 +67,8 @@
         </form>
     </div>
 
-    @if(Auth::user()->tenant)
-        <!-- Rekening Bank Pencairan Saldo -->
+    @if(Auth::user()->tenant && ! Auth::user()->isStaff())
+        <!-- Rekening Bank Pencairan Saldo (khusus pemilik) -->
         <div class="bg-base-100 rounded-xl border border-base-300 p-6 max-w-3xl mt-6">
             <div class="mb-5">
                 <h2 class="text-lg font-bold text-base-content flex items-center gap-2">

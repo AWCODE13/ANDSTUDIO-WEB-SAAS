@@ -1,0 +1,89 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class StaffAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Tenant $tenant;
+    private User $owner;
+    private User $staff;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->tenant = Tenant::create([
+            'name' => 'Studio Staf', 'slug' => 'studio-staf', 'email' => 'staf@s.test',
+            'subscription_plan' => 'pro', 'subscription_status' => 'active', 'plan_expires_at' => now()->addMonth(),
+        ]);
+        $this->owner = User::create(['name' => 'Pemilik', 'email' => 'owner@s.test', 'password' => bcrypt('rahasia123'), 'tenant_id' => $this->tenant->id, 'role' => 'tenant_admin']);
+        $this->staff = User::create(['name' => 'Staf', 'email' => 'staf1@s.test', 'password' => bcrypt('rahasia123'), 'tenant_id' => $this->tenant->id, 'role' => 'staff']);
+    }
+
+    public function test_staff_can_open_operational_pages(): void
+    {
+        foreach (['/app/bookings', '/app/booking-slots', '/app/packages', '/app/pelanggan', '/app/ulasan', '/app/profile', '/app/settings'] as $url) {
+            $this->actingAs($this->staff)->get($url)->assertOk();
+        }
+    }
+
+    public function test_staff_is_kept_out_of_owner_only_pages(): void
+    {
+        foreach (['/app/expenses', '/app/billing', '/app/withdrawals', '/app/analytics', '/app/login-activity', '/app/staf'] as $url) {
+            $this->actingAs($this->staff)->get($url)->assertRedirect(route('tenant.bookings.index'));
+        }
+        $this->actingAs($this->staff)->put('/app/settings/bank', ['bank_name' => 'X'])->assertForbidden();
+        $this->actingAs($this->staff)->put('/app/profile', ['name' => 'Ganti'])->assertForbidden();
+        $this->actingAs($this->staff)->post('/app/withdrawals', ['amount' => 1000])->assertForbidden();
+    }
+
+    public function test_staff_lands_on_bookings_instead_of_finance_dashboard(): void
+    {
+        $this->actingAs($this->staff)->get('/app/dashboard')->assertRedirect(route('tenant.bookings.index'));
+        $this->actingAs($this->owner)->get('/app/dashboard')->assertOk();
+    }
+
+    public function test_owner_adds_and_removes_staff(): void
+    {
+        $this->actingAs($this->owner)->post('/app/staf', [
+            'name' => 'Rina Kasir', 'email' => 'rina@s.test', 'phone' => '081211112222',
+            'password' => 'katasandi123', 'password_confirmation' => 'katasandi123',
+        ])->assertRedirect();
+
+        $rina = User::where('email', 'rina@s.test')->first();
+        $this->assertSame('staff', $rina->role);
+        $this->assertSame($this->tenant->id, $rina->tenant_id);
+
+        $this->actingAs($this->owner)->delete("/app/staf/{$rina->id}")->assertRedirect();
+        $this->assertNull(User::find($rina->id));
+    }
+
+    public function test_owner_cannot_remove_self_or_other_studios_users(): void
+    {
+        $other = Tenant::create(['name' => 'Lain', 'slug' => 'lain', 'email' => 'l@l.test']);
+        $otherStaff = User::create(['name' => 'X', 'email' => 'x@l.test', 'password' => bcrypt('x12345678'), 'tenant_id' => $other->id, 'role' => 'staff']);
+
+        $this->actingAs($this->owner)->delete("/app/staf/{$otherStaff->id}")->assertNotFound();
+        $this->actingAs($this->owner)->delete("/app/staf/{$this->owner->id}")->assertNotFound();
+        $this->assertNotNull(User::find($otherStaff->id));
+        $this->assertNotNull(User::find($this->owner->id));
+    }
+
+    public function test_free_plan_cannot_add_staff(): void
+    {
+        $this->tenant->update(['subscription_plan' => 'free', 'subscription_status' => 'active', 'trial_ends_at' => null, 'plan_expires_at' => null]);
+
+        $this->actingAs($this->owner)->post('/app/staf', [
+            'name' => 'Baru', 'email' => 'baru@s.test', 'phone' => '081233334444',
+            'password' => 'katasandi123', 'password_confirmation' => 'katasandi123',
+        ])->assertSessionHasErrors('staff');
+
+        $this->assertNull(User::where('email', 'baru@s.test')->first());
+    }
+}
