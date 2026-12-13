@@ -392,8 +392,15 @@ export default function PackageView({
                         </Button>
                         <Button
                           className="flex-1"
-                          disabled={!formData.customer_name || !formData.customer_email || !formData.customer_phone}
-                          onClick={() => setStep(3)}
+                          onClick={(e) => {
+                            // Validasi bawaan browser (wajib isi, format email) sebelum lanjut,
+                            // karena field langkah 2 tersembunyi saat form dikirim di langkah 3.
+                            const form = e.currentTarget.form;
+                            const fields = ["customer_name", "customer_email", "customer_phone"].map((name) =>
+                              form?.querySelector<HTMLInputElement>(`#${name}`),
+                            );
+                            if (fields.every((f) => f?.reportValidity())) setStep(3);
+                          }}
                         >
                           Lanjut ke pembayaran
                         </Button>
