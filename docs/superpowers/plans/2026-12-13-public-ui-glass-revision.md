@@ -49,7 +49,8 @@
 **Files:** Create `frontend/public/placeholders/*.jpg`, `frontend/public/placeholders/CREDITS.md`; Modify `frontend/src/lib/placeholder.ts`
 
 - [ ] Unduh foto Indonesia yang dipilih pemilik dari Pexels (`images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?auto=compress&w=1600`), simpan sebagai `wisuda-1.jpg`, `keluarga-1.jpg`, dst.
-- [ ] Bila Kavia mengizinkan: foto Instagram Kavia (diberikan pemilik) diunggah sebagai foto paket Kavia lewat dashboard admin lokal, bukan ke `public/`.
+- [ ] Foto Kavia (izin dikonfirmasi): pilih ±26 dari `~/Desktop/foto-kavia/semua/`, salin ke `frontend/public/album/kavia-01.jpg`… (lebar 1080 px, `sips -Z 1080`), kredit @kaviagraduation di `frontend/public/album/CREDITS.md`.
+- [ ] Data demo lokal: unggah 4–6 foto Kavia per paket Kavia lewat dashboard admin (foto paket), supaya carousel studio/paket berisi foto asli.
 - [ ] `placeholderFor(key, kind, category?)`: kelompok foto per kategori (`wisuda`/`graduation`, `self`, lain), fallback hash; hapus `backdrop-*.svg` lama bila tidak dipakai lagi.
 - [ ] `CREDITS.md`: id, fotografer, URL halaman Pexels.
 - [ ] Commit `feat(ui): foto stok untuk paket dan studio tanpa foto`.
@@ -118,6 +119,8 @@
 **Files:** Modify `(marketing)/page.tsx`, `how-it-works/page.tsx`, `pricing/page.tsx`, `tentang/page.tsx`, `faq/page.tsx`, `daftar/page.tsx`, `components/marketing/*`, `components/chrome/MarketingNav.tsx`
 
 - [ ] Hero: judul baru, foto stok miring 3D + dua kartu kaca di kedalaman berbeda (GSAP scrub di `HeroScene`), baris jaminan.
+- [ ] `components/marketing/AlbumWall.tsx`: dinding album sesuai spec §4a (sticky ±400vh, ±26 foto dari `public/album`, GSAP scrub via `ScrollScene`, posisi tersebar deterministik yang menghindari kartu tengah, masuk dari kedalaman lalu keluar ke arah layar; HP ±14 foto; reduced-motion = grid diam). Dipasang setelah hero.
+- [ ] Cek AlbumWall: di 375 dan 1280 tidak ada scroll horizontal; setelah pindah halaman dan kembali, pin-spacer tidak dobel; reduced-motion menampilkan grid.
 - [ ] Tiga langkah bergambar; stepper dan PartnerGrid dibungkus kaca.
 - [ ] Menu mobile menutup saat tautan diklik, Escape menutup, fokus terkunci (#5).
 - [ ] `/tentang` bagian Tim dan FAQ dukungan mengikuti keputusan pemilik (spec §8.2–8.3).

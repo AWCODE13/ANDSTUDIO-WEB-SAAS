@@ -53,8 +53,10 @@ di HP (18–20px untuk judul langkah).
 
 **Sumber foto, urutan prioritas:**
 1. **Foto asli studio** yang diunggah lewat dashboard (foto paket, `PackagePhoto`). Selalu menang.
-2. **Foto asli Kaviagraduation** (dari Instagram mereka) untuk data demo, **hanya dengan izin Kavia**, diunggah sebagai foto paket
-   Kavia lewat dashboard, bukan disimpan sebagai aset situs.
+2. **Foto asli Kaviagraduation** (izin Kavia sudah dikonfirmasi pemilik, 13 Des 2026). 48 foto dari 5 postingan IG Kavia sudah ada di
+   `~/Desktop/foto-kavia/semua/` (1080–2160 px). Dipakai dua cara: (a) diunggah sebagai foto paket Kavia lewat dashboard lokal untuk
+   data demo; (b) ±26 foto terpilih jadi aset situs `frontend/public/album/kavia-*.jpg` (lebar 1080 px) khusus untuk dinding album
+   beranda, dengan `CREDITS.md` menyebut @kaviagraduation dan izinnya.
 3. **Foto stok Indonesia** dari Pexels (lisensi gratis komersial, resolusi asli 2.600–5.800 px) untuk paket/studio tanpa foto dan
    untuk hero beranda. Dipilih pemilik dari lembar kandidat, diunduh sekali (dengan izin) ke `frontend/public/placeholders/` dengan
    lebar 1.600 px, kredit di `CREDITS.md`. Pinterest tidak dipakai (hak cipta).
@@ -71,6 +73,18 @@ wisuda, keluarga → foto keluarga, lain → campuran).
 - Dipakai di: **sampul halaman studio** (foto gabungan) dan **halaman paket** (foto paket; ketuk foto = perbesar, menggantikan foto
   utama datar di `PackageGallery`, thumbnail dan dialog zoom tetap).
 - Di HP: 1 foto penuh + intip foto samping; di desktop: 3 foto dalam kedalaman.
+
+## 4a. Dinding album (efek scroll, permintaan pemilik)
+
+Referensi pemilik: kumpulan foto tersebar yang bertambah saat di-scroll lalu hilang. Di AndStudio artinya "kumpulan album semua studio".
+- **Letak:** beranda, satu bagian setelah hero ("Dari studio partner"). Opsional versi kecil di halaman studio (foto paket studio itu).
+- **Perilaku:** bagian setinggi ±4 layar, isi menempel di layar (sticky). Saat di-scroll, ±26 foto muncul satu per satu dari
+  kedalaman (3D `translateZ`, miring → lurus, pudar → tampak) di posisi tersebar yang tidak menutupi kartu kaca di tengah. Setelah
+  ±75% bagian, foto terbang ke arah layar dan memudar; kartu tengah ikut pudar di akhir. Scroll ke atas memutar balik.
+- **Kartu tengah (kaca):** label "DARI STUDIO PARTNER", judul "Banyak momen. Satu tempat booking.", satu kalimat, tombol "Lihat studio".
+- **Teknis:** GSAP ScrollTrigger scrub lewat `ScrollScene` (aturan animasi yang sudah ada). Foto lewat `next/image` ukuran kecil
+  (`sizes` ≤ 200px), lazy. HP: ±14 foto, lebih kecil. `prefers-reduced-motion`: foto tampil diam dalam grid, tanpa pin.
+- **Mockup:** `dinding-album-v2.html` (companion) sudah disetujui arahnya oleh pemilik melalui gambar referensi.
 
 ## 5. Alur booking baru (halaman paket)
 
