@@ -281,10 +281,22 @@ async function fetchAPI<T = unknown>(
     const error = await res
       .json()
       .catch(() => ({ message: "Terjadi kesalahan" }));
-    throw new Error(error.message || "Terjadi kesalahan");
+    throw new ApiError(error.message || "Terjadi kesalahan", res.status);
   }
 
   return res.json();
+}
+
+/** Galat API dengan kode HTTP, supaya halaman bisa membedakan "tidak ditemukan" dari gangguan server. */
+export class ApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export function isNotFound(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 404;
 }
 
 export const api = {

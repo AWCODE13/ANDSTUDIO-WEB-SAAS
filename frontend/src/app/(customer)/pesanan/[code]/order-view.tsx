@@ -1,7 +1,7 @@
    "use client";
 
 import { use, useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, isNotFound } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Check, CheckCircle2, Copy, RefreshCw, Star, Timer, XCircle } from "lucide-react";
@@ -26,9 +26,9 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const PAYMENT_TYPE_LABEL: Record<string, string> = {
-  dp: "DP 30%",
-  full: "Lunas",
-  settlement: "Pelunasan",
+  dp: "Bayar sebagian (30%)",
+  full: "Bayar lunas",
+  settlement: "Bayar sisa",
 };
 
 const POLL_INTERVAL = 20000;
@@ -76,6 +76,7 @@ export default function OrderView({
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [paying, setPaying] = useState(false);
   const [extending, setExtending] = useState(false);
 
@@ -96,7 +97,10 @@ export default function OrderView({
         setOrder(res.data);
         setError(null);
       } catch (err: any) {
-        if (!silent) setError(err.message || "Pesanan tidak ditemukan.");
+        if (!silent) {
+          setNotFound(isNotFound(err));
+          setError(err.message || "Pesanan tidak ditemukan.");
+        }
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -241,12 +245,27 @@ export default function OrderView({
   }
 
   if (error && !order) {
-    return (
+    // 404 berarti kodenya salah; selain itu server sedang bermasalah (reviewer #6).
+    return notFound ? (
       <StateMessage
         icon={XCircle}
         title="Pesanan tidak ditemukan"
         description="Kode pesanan tidak cocok dengan data mana pun. Periksa lagi kode yang Anda masukkan."
         actions={<Button href="/pesanan">Cari pesanan lain</Button>}
+      />
+    ) : (
+      <StateMessage
+        icon={XCircle}
+        title="Pesanan belum bisa dimuat"
+        description="Koneksi ke server sedang bermasalah. Kode pesanan Anda tetap aman, coba lagi sebentar lagi."
+        actions={
+          <>
+            <Button variant="secondary" href="/pesanan">
+              Cari pesanan lain
+            </Button>
+            <Button onClick={() => loadOrder()}>Coba lagi</Button>
+          </>
+        }
       />
     );
   }
@@ -259,7 +278,7 @@ export default function OrderView({
     order.payment_status === "paid"
       ? "Lunas"
       : order.payment_status === "partially_paid"
-        ? "DP terbayar"
+        ? "Sudah bayar sebagian"
         : order.payment_status === "unpaid"
           ? "Belum dibayar"
           : order.payment_status;
@@ -278,13 +297,13 @@ export default function OrderView({
     {
       label:
         order.payment_status === "partially_paid" || order.is_fully_paid
-          ? "DP terverifikasi"
+          ? "Pembayaran awal diterima"
           : "Menunggu pembayaran",
       done: order.payment_status !== "unpaid",
       desc: order.total_paid > 0 ? rupiah(order.total_paid) : "Belum ada pembayaran",
     },
     {
-      label: order.is_fully_paid ? "Lunas" : "Pelunasan sisa",
+      label: order.is_fully_paid ? "Lunas" : "Bayar sisa",
       done: order.is_fully_paid,
       desc: order.is_fully_paid ? "Semua tagihan terbayar" : `Sisa ${rupiah(order.remaining)}`,
     },
@@ -305,7 +324,7 @@ export default function OrderView({
     }
   };
 
-  const initialLabel = order.pending_payment?.payment_type === "full" ? "Lunas" : "DP 30%";
+  const initialLabel = order.pending_payment?.payment_type === "full" ? "lunas" : "sebagian (30%)";
 
   return (
     <Container size="md" className="space-y-6 py-8 sm:py-12">
@@ -318,7 +337,7 @@ export default function OrderView({
           <button
             type="button"
             onClick={copyCode}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-sm text-ink hover:border-line-strong"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-mono text-sm text-ink hover:border-line-strong"
             aria-label="Salin kode pesanan"
           >
             {order.booking_code}
@@ -328,7 +347,7 @@ export default function OrderView({
             type="button"
             onClick={() => loadOrder(true)}
             disabled={refreshing}
-            className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50"
+            className="grid size-11 place-items-center rounded-[10px] border border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50"
             aria-label="Muat ulang status"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden />
@@ -395,7 +414,7 @@ export default function OrderView({
               <span className="text-xl font-semibold tabular-nums text-ink">{rupiah(order.pending_payment?.amount ?? 0)}</span>
             </div>
             <Button size="lg" onClick={handlePayInitial}>
-              Bayar {initialLabel} via Midtrans
+              Bayar {initialLabel} sekarang
             </Button>
           </div>
         )}
@@ -403,11 +422,11 @@ export default function OrderView({
         {order.can_pay_balance && (
           <div className="flex flex-col gap-3 border-t border-line bg-surface-2/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <span className="block text-xs text-muted">Pelunasan sisa</span>
+              <span className="block text-xs text-muted">Sisa yang belum dibayar</span>
               <span className="text-xl font-semibold tabular-nums text-ink">{rupiah(order.remaining)}</span>
             </div>
             <Button size="lg" onClick={handlePayBalance} loading={paying}>
-              {paying ? "Memproses…" : "Bayar sisa via Midtrans"}
+              {paying ? "Memproses…" : "Bayar sisa sekarang"}
             </Button>
           </div>
         )}

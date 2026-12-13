@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
+import { api, isNotFound } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, RefreshCw, Search } from "lucide-react";
@@ -50,8 +50,9 @@ export default function PesananPage() {
       } catch (err: any) {
         setOrders([]);
         setError(
-          err.message ||
-            "Order tidak ditemukan. Periksa kembali kode booking, email, atau nomor telepon Anda."
+          isNotFound(err)
+            ? "Pesanan tidak ditemukan. Periksa lagi kode pesanan, email, atau nomor WhatsApp Anda."
+            : "Koneksi ke server sedang bermasalah. Coba lagi sebentar lagi."
         );
         return [];
       } finally {
@@ -185,11 +186,11 @@ function OrderRow({ order }: { order: any }) {
       : isCanceled
         ? { tone: "neutral", text: "Dibatalkan" }
         : order.payment_status === "partially_paid"
-          ? { tone: "accent", text: "DP terbayar" }
+          ? { tone: "accent", text: "Sudah bayar sebagian" }
           : { tone: "warning", text: "Menunggu bayar" };
 
   const action = order.can_pay_initial
-    ? `Bayar ${order.pending_type === "full" ? "lunas" : "DP 30%"}`
+    ? `Bayar ${order.pending_type === "full" ? "lunas" : "sebagian (30%)"}`
     : order.can_pay_balance
       ? "Bayar sisa"
       : isCompleted && !hasReviewed

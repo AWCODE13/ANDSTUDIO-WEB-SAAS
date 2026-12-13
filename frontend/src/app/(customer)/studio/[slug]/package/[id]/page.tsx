@@ -16,7 +16,7 @@ export default function Page({
 function PackageSkeleton() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-transparent">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-700"></div>
+      <div role="status" aria-label="Memuat" className="size-10 animate-spin rounded-full border-2 border-line border-t-accent"></div>
     </div>
   );
 }
