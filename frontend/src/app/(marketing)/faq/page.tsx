@@ -1,211 +1,115 @@
-"use client";
+import type { Metadata } from "next";
+import { Reveal } from "@/components/motion/Reveal";
+import { Accordion } from "@/components/ui/Accordion";
+import { Button } from "@/components/ui/Button";
+import { Container, Section } from "@/components/ui/Section";
 
-import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
-import { ArrowLeft, ChevronDown } from "lucide-react";
-import { Bokeh, SparkleDeco, StudioBeam } from "@/components/StudioDecor";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+export const metadata: Metadata = {
+  title: "FAQ",
+  description: "Jawaban untuk pertanyaan umum tentang fitur, harga, pembayaran, dan penggunaan AndStudio.",
+};
 
-const FAQ_ITEMS = [
+const FAQ_GROUPS = [
   {
-    category: "Produk & Fitur",
+    category: "Produk & fitur",
     items: [
       {
         q: "Apa saja fitur utama AndStudio?",
-        a: "AndStudio menyediakan: kalender slot real-time, otomasi pembayaran via Midtrans, katalog paket dinamis, notifikasi WhatsApp otomatis, laporan finansial, dan multi-staff dengan hak akses berbeda.",
+        a: "Kalender slot real-time dengan penguncian jadwal, pembayaran DP 30% atau lunas lewat Midtrans, katalog paket, konfirmasi dan link hasil foto via WhatsApp, laporan keuangan dan pengeluaran, serta ulasan klien di profil studio.",
       },
       {
-        q: "Apakah bisa integrasi dengan Instagram atau social media lain?",
-        a: "Saat ini kami support integrasi Instagram untuk display profil studio. Integrasi platform lain sedang dalam roadmap kami.",
+        q: "Apakah bisa terhubung dengan Instagram?",
+        a: "Anda bisa menampilkan akun Instagram studio di halaman profil, sehingga klien bisa langsung melihat portofolio Anda.",
       },
       {
-        q: "Berapa lama proses upload dan delivery foto ke klien?",
-        a: "Tidak ada batasan. Anda bisa upload foto kapan saja ke cloud storage yang tersambung. Link download otomatis dikirim ke WhatsApp klien dalam hitungan detik setelah upload.",
+        q: "Bagaimana cara mengirim hasil foto ke klien?",
+        a: "Unggah hasil foto ke Google Drive Anda seperti biasa, lalu tempel link-nya di halaman pesanan di dashboard. Sistem mengirimkan link tersebut ke WhatsApp klien.",
       },
     ],
   },
   {
-    category: "Harga & Pembayaran",
+    category: "Harga & pembayaran",
     items: [
       {
         q: "Berapa biaya langganan AndStudio?",
-        a: "Kami punya dua plan: FREE (fitur dasar, unlimited pesanan) dan PRO (Rp 199k/bulan, fitur lengkap + prioritas support). Lihat detail di halaman pricing.",
+        a: "Ada dua plan. Free gratis selamanya dengan batas 3 paket foto dan 50 booking per bulan. Pro Rp 299.000 per bulan tanpa batas paket dan booking, plus prioritas support. Detailnya ada di halaman Harga.",
       },
       {
         q: "Apakah ada trial gratis?",
-        a: "Ya. Plan PRO bisa dicoba gratis selama 14 hari tanpa perlu kartu kredit.",
+        a: "Ya. Setiap akun baru bisa mencoba semua fitur selama 14 hari tanpa kartu kredit.",
       },
       {
-        q: "Apa saja metode pembayaran yang diterima?",
-        a: "Kami support semua metode Midtrans: transfer bank, e-wallet (GoPay, OVO, DANA), QRIS, dan cicilan 0% tertentu.",
+        q: "Metode pembayaran apa yang bisa dipakai klien?",
+        a: "Semua pembayaran diproses Midtrans: transfer bank (virtual account), e-wallet, QRIS, dan kartu.",
       },
     ],
   },
   {
-    category: "Penggunaan & Teknis",
+    category: "Penggunaan & teknis",
     items: [
       {
         q: "Bagaimana cara klien membuat reservasi?",
-        a: "Klien cukup buka link studio Anda (misal: andstudio.app/studio/nama-studio), pilih paket, tanggal, waktu, dan add-on yang diinginkan. Bayar via Midtrans, dan jadwal langsung terkunci.",
+        a: "Klien membuka link studio Anda, memilih paket, tanggal, dan jam sesi, lalu membayar lewat Midtrans. Slot dikunci saat booking dibuat dan pesanan terkonfirmasi begitu pembayaran diterima.",
       },
       {
-        q: "Apakah sistem aman untuk data klien dan transaksi?",
-        a: "Iya. Kami gunakan enkripsi SSL, secure API, dan comply dengan PCI DSS untuk keamanan pembayaran. Semua data disimpan di cloud terenkripsi.",
-      },
-      {
-        q: "Berapa lama server AndStudio uptime?",
-        a: "Kami target 99.9% uptime. Infrastruktur di multi-region cloud untuk reliability maksimal.",
+        q: "Apakah data klien dan transaksi aman?",
+        a: "Koneksi ke AndStudio memakai HTTPS, dan seluruh pembayaran diproses langsung oleh Midtrans. AndStudio tidak menyimpan data kartu klien.",
       },
     ],
   },
   {
-    category: "Dukungan & Onboarding",
+    category: "Dukungan & onboarding",
     items: [
       {
         q: "Apakah ada dukungan dalam bahasa Indonesia?",
-        a: "Tentu saja. Tim support kami siap dalam bahasa Indonesia via WhatsApp, email, atau chat.",
+        a: "Tentu. Tim kami melayani dalam bahasa Indonesia lewat WhatsApp dan email.",
       },
       {
         q: "Bagaimana proses setup awal?",
-        a: "1. Daftar akun. 2. Isi data studio (nama, lokasi, jam operasional). 3. Buat paket foto. 4. Customize warna/logo. 5. Share link ke klien. Semua bisa selesai dalam 30 menit.",
-      },
-      {
-        q: "Apakah ada training atau dokumentasi?",
-        a: "Ya. Kami sediakan video tutorial, panduan tertulis, dan live onboarding call untuk klien baru (plan PRO).",
+        a: "Daftar akun, isi data studio (nama, lokasi, jam operasional), unggah logo, buat paket foto, lalu bagikan link halaman studio ke klien.",
       },
     ],
   },
 ];
 
-export default function FAQPage() {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const reduceMotion = useReducedMotion();
-  const router = useRouter();
-
+export default function FaqPage() {
   return (
-    <main className="relative min-h-[100dvh] bg-transparent text-white transition-all duration-300 overflow-x-hidden">
-      {/* Background */}
-      <div className="fixed inset-0 z-[-1] pointer-events-none transform-gpu will-change-transform">
-        <Bokeh count={5} />
-        <StudioBeam />
-        <SparkleDeco count={4} />
-      </div>
+    <>
+      <section className="pb-6 pt-16 sm:pt-24">
+        <Container size="md">
+          <Reveal>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">FAQ</p>
+            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-5xl">Pertanyaan yang sering diajukan.</h1>
+            <p className="mt-5 text-lg text-muted">Tidak menemukan jawabannya? Hubungi kami lewat WhatsApp atau email.</p>
+          </Reveal>
+        </Container>
+      </section>
 
-      <div className="relative z-10">
-        {/* HERO */}
-        <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-24">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors mb-8"
-            >
-              <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
-            </Link>
-
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                Pertanyaan Umum
-              </h1>
-
-              <p className="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl">
-                Jawaban untuk pertanyaan yang paling sering kami terima dari studio partner.
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* FAQ SECTIONS */}
-        <section className="relative py-16 sm:py-24">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="space-y-12">
-              {FAQ_ITEMS.map((section, sIdx) => (
-                <motion.div
-                  key={section.category}
-                  initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: sIdx * 0.1, duration: 0.5 }}
-                  viewport={{ once: true }}
-                >
-                  <h2 className="text-2xl font-bold text-white mb-6">{section.category}</h2>
-
-                  <div className="space-y-3">
-                    {section.items.map((item, iIdx) => {
-                      const itemId = `${sIdx}-${iIdx}`;
-                      const isOpen = expandedId === itemId;
-
-                      return (
-                        <motion.div
-                          key={itemId}
-                          initial={reduceMotion ? false : { opacity: 0, x: -16 }}
-                          whileInView={{ opacity: 1, x: 0 }}
-                          transition={{ delay: iIdx * 0.05, duration: 0.4 }}
-                          viewport={{ once: true }}
-                          className="border border-white/10 rounded-xl overflow-hidden"
-                        >
-                          <button
-                            onClick={() => setExpandedId(isOpen ? null : itemId)}
-                            className="w-full px-6 py-4 text-left hover:bg-white/5 transition-colors flex items-center justify-between gap-4"
-                          >
-                            <span className="font-medium text-white leading-tight">{item.q}</span>
-                            <ChevronDown
-                              className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform ${
-                                isOpen ? "rotate-180" : ""
-                              }`}
-                            />
-                          </button>
-
-                          <motion.div
-                            initial={false}
-                            animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                            transition={{ duration: 0.3 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-6 py-4 border-t border-white/10 bg-white/[0.02] text-slate-300 leading-relaxed">
-                              {item.a}
-                            </div>
-                          </motion.div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              ))}
+      <Section className="pt-10 sm:pt-14">
+        <Container size="md" className="space-y-14">
+          {FAQ_GROUPS.map((g) => (
+            <div key={g.category}>
+              <h2 className="mb-2 text-sm font-medium uppercase tracking-[0.14em] text-muted">{g.category}</h2>
+              <Accordion items={g.items} />
             </div>
-          </div>
-        </section>
+          ))}
+        </Container>
+      </Section>
 
-        {/* CTA */}
-        <section className="relative py-16 sm:py-24 border-t border-white/10">
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-                Pertanyaan lain?
-              </h2>
-              <p className="text-slate-300 mb-6">
-                Tim support kami siap membantu. Hubungi kami melalui WhatsApp atau email.
-              </p>
-              <button
-                onClick={() => router.push("/daftar")}
-                className="px-6 py-3 rounded-full border border-white/20 text-white hover:border-white/50 transition-colors font-medium"
-              >
-                Hubungi Support
-              </button>
-            </motion.div>
+      <Section tone="raised">
+        <Container size="md" className="text-center">
+          <h2 className="text-3xl font-semibold tracking-tight text-ink text-balance">Masih ragu? Coba langsung.</h2>
+          <p className="mx-auto mt-3 max-w-lg text-muted">Trial 14 hari dengan semua fitur, tanpa kartu kredit.</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Button href="/daftar" size="lg">
+              Mulai Trial 14 Hari
+            </Button>
+            <Button href="/how-it-works" size="lg" variant="secondary">
+              Lihat cara kerja
+            </Button>
           </div>
-        </section>
-
-        <div className="h-8"></div>
-      </div>
-    </main>
+        </Container>
+      </Section>
+    </>
   );
 }
