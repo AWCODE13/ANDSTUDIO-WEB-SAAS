@@ -1,5 +1,7 @@
+import { cn } from "./ui/cn";
+
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`skeleton rounded-lg ${className}`} />;
+  return <div aria-hidden className={cn("animate-pulse rounded-lg bg-surface-2", className)} />;
 }
 
 /**
@@ -7,20 +9,20 @@ export function Skeleton({ className = "" }: { className?: string }) {
  */
 export function SkeletonCard() {
   return (
-    <div className="bg-[#0b1220] rounded-2xl border border-white/10 p-5 space-y-3">
+    <div className="space-y-3 rounded-card border border-line bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="space-y-2 flex-1">
+        <div className="flex-1 space-y-2">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-3 w-48" />
           <Skeleton className="h-3 w-36" />
         </div>
-        <Skeleton className="h-6 w-20 rounded-lg" />
+        <Skeleton className="h-6 w-20 rounded-full" />
       </div>
-      <div className="space-y-2 pt-3 border-t border-white/10">
+      <div className="space-y-2 border-t border-line pt-3">
         <Skeleton className="h-3 w-full" />
         <Skeleton className="h-3 w-2/3" />
       </div>
-      <Skeleton className="h-10 w-full rounded-xl" />
+      <Skeleton className="h-10 w-full rounded-full" />
     </div>
   );
 }
