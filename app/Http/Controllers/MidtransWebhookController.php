@@ -16,15 +16,16 @@ class MidtransWebhookController extends Controller
      */
     public function callback(Request $request)
     {
-        $serverKey = env('MIDTRANS_SERVER_KEY');
+        $serverKey = (string) config('services.midtrans.server_key');
 
-        // 1. Validasi keamanan: pastikan yang mengirim ini benar-benar Midtrans
+        // 1. Validasi keamanan: pastikan yang mengirim ini benar-benar Midtrans.
+        //    Tanpa server key, tanda tangan bisa dipalsukan siapa saja: tolak.
         $hashed = hash(
             'sha512',
             $request->order_id . $request->status_code . $request->gross_amount . $serverKey
         );
 
-        if ($hashed !== $request->signature_key) {
+        if ($serverKey === '' || ! hash_equals($hashed, (string) $request->signature_key)) {
             return response()->json(['message' => 'Signature tidak valid'], 403);
         }
 

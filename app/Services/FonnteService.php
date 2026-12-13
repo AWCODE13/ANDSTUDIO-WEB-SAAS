@@ -14,7 +14,7 @@ class FonnteService
      */
     public static function send(string $phone, string $message): bool
     {
-        $token = (string) env('FONNTE_TOKEN');
+        $token = (string) config('services.fonnte.token');
 
         if ($token === '') {
             return false;
