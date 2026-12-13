@@ -22,14 +22,33 @@ function applyTheme(theme: Theme) {
   }
 }
 
+function systemTheme(): Theme {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function storedTheme(): Theme | null {
+  const t = localStorage.getItem('theme');
+  return t === 'dark' || t === 'light' ? t : null;
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
-    // Gelap jadi default dan tidak mengikuti setelan OS (spec §6).
-    const initial: Theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+    // Ikut perangkat sampai pengunjung memilih sendiri; pilihan manual disimpan dan menang.
+    const initial = storedTheme() ?? systemTheme();
     setTheme(initial);
     applyTheme(initial);
+
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      if (storedTheme()) return;
+      const next = systemTheme();
+      setTheme(next);
+      applyTheme(next);
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
   }, []);
 
   const toggleTheme = () => {

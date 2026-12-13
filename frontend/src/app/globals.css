@@ -1,44 +1,44 @@
 @import "tailwindcss";
 
-/* Varian dark mengikuti kelas .dark dari ThemeContext, bukan setelan OS. */
+/* Varian dark mengikuti kelas .dark dari ThemeContext (ikut perangkat sampai dipilih manual). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ==========================================================
-   AndStudio — token desain
-   Spec: docs/superpowers/specs/2026-12-13-public-ui-redesign-design.md §6
-   ========================================================== */
+/* AndStudio token desain.
+   Spec: docs/superpowers/specs/2026-12-13-public-ui-glass-revision-design.md §3a */
 
 :root {
-  --canvas: #f7f5f1;
+  --canvas: #f4f5f9;
   --surface: #ffffff;
-  --surface-2: #efece6;
-  --line: rgb(26 25 23 / 0.1);
-  --line-strong: rgb(26 25 23 / 0.2);
-  --ink: #1a1917;
-  --muted: #6b675f;
-  --accent: #b1662b;
-  --accent-hover: #9a5622;
+  --surface-2: #eceef5;
+  --line: #dadde8;
+  --line-strong: #c3c8da;
+  --ink: #151a30;
+  --muted: #4a5170;
+  --accent: #4350c8;
+  --accent-hover: #3640a8;
   --accent-ink: #ffffff;
-  --success: #3d7f53;
-  --warning: #9a7a12;
-  --danger: #b04532;
+  --success: #166534;
+  --warning: #92400e;
+  --danger: #b91c1c;
+  --frame: #ffffff;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0e0e0d;
-  --surface: #161614;
-  --surface-2: #1e1d1b;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --ink: #f2f0ec;
-  --muted: #a19d95;
-  --accent: #c2773a;
-  --accent-hover: #d68a4b;
-  --accent-ink: #0e0e0d;
-  --success: #4f9d69;
-  --warning: #c9a227;
-  --danger: #c4553f;
+  --canvas: #0f1120;
+  --surface: #181b2e;
+  --surface-2: #212540;
+  --line: #2c3152;
+  --line-strong: #3b4170;
+  --ink: #eef0fa;
+  --muted: #aeb4d2;
+  --accent: #8b95f5;
+  --accent-hover: #a3abf8;
+  --accent-ink: #0f1120;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #fca5a5;
+  --frame: #e9eaf2;
   color-scheme: dark;
 }
 
@@ -61,7 +61,7 @@
   --font-logo: var(--font-playfair), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --radius-card: 12px;
+  --radius-card: 14px;
   --shadow-float: 0 1px 2px rgb(0 0 0 / 0.12), 0 12px 32px -12px rgb(0 0 0 / 0.35);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -93,9 +93,49 @@
     background: color-mix(in srgb, var(--accent) 35%, transparent);
   }
 
+  a[href], button:not(:disabled), summary, select, label[for], [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 3px solid var(--accent);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Kaca hanya untuk elemen yang menumpuk di atas konten bergerak: header dan kartu dinding album. */
+  .glass {
+    background: color-mix(in srgb, var(--surface) 74%, transparent);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: var(--surface); }
+  }
+
+  /* Motif identitas: foto berbingkai seperti foto cetak. */
+  .print {
+    border: 5px solid var(--frame);
+    border-radius: 4px;
+    background: var(--surface-2);
+    overflow: hidden;
+    box-shadow: 0 10px 24px -14px rgb(10 14 40 / 0.55);
+  }
+
+  /* Gradasi tipis satu warna: hanya hero dan blok ajakan daftar. */
+  .wash-hero {
+    background:
+      radial-gradient(60% 70% at 85% 10%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, var(--canvas)) 0%, var(--canvas) 100%);
+  }
+  .wash-cta {
+    background: linear-gradient(135deg, var(--ink) 30%, color-mix(in srgb, var(--ink) 80%, var(--accent)) 100%);
+    color: var(--canvas);
   }
 }
 
