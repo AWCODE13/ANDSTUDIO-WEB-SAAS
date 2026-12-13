@@ -1,226 +1,128 @@
-"use client";
+import type { Metadata } from "next";
+import { CalendarCheck, ShieldCheck, Smile } from "lucide-react";
+import { HowItWorksStepper } from "@/components/marketing/HowItWorksStepper";
+import { STUDIO_STEPS } from "@/components/marketing/steps";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
+import { Button } from "@/components/ui/Button";
+import { Container, Section, SectionHeading } from "@/components/ui/Section";
 
-import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { Bokeh, SparkleDeco, StudioBeam } from "@/components/StudioDecor";
-import StarBorder from "@/components/StarBorder";
-import { useRouter } from "next/navigation";
+export const metadata: Metadata = {
+  title: "Cara Kerja",
+  description: "Alur reservasi studio foto dengan AndStudio, dari klien memilih slot sampai link hasil foto terkirim ke WhatsApp.",
+};
 
-const STEPS = [
+const FULL_STEPS = [
   {
-    step: "01",
-    title: "Klien Pilih Jadwal Mandiri",
-    desc: "Calon klien membuka link studio Anda, memilih paket, waktu sesi, dan add-on tanpa perlu chat berkali-kali. Semua transparansi harga terlihat jelas.",
+    title: "Klien pilih jadwal sendiri",
+    desc: "Klien membuka halaman studio Anda, lalu memilih paket dan slot yang masih kosong. Harga dan nominal DP terlihat sebelum memesan.",
   },
   {
-    step: "02",
-    title: "Pembayaran DP atau Lunas",
-    desc: "Invoice Midtrans terbit instan. Klien bisa bayar DP 30%, 50%, atau lunas langsung via transfer bank, e-wallet, atau QRIS. Slot jadwal diamankan otomatis saat pembayaran berhasil.",
+    title: "Bayar DP 30% atau lunas",
+    desc: "Klien membayar lewat Midtrans: transfer bank, e-wallet, QRIS, atau kartu. Slot dikunci saat booking dibuat, dan pesanan terkonfirmasi begitu pembayaran diterima.",
   },
   {
-    step: "03",
-    title: "Tim Studio Dapat Notifikasi",
-    desc: "Booking masuk ke dashboard studio real-time. Tim Anda dapat notifikasi WhatsApp + notifikasi in-app tentang klien baru, jadwal, lokasi, dan catatan khusus.",
+    title: "Tim studio menerima notifikasi",
+    desc: "Booking baru muncul di dashboard dan sebagai notifikasi in-app, lengkap dengan jadwal dan catatan klien.",
   },
   {
-    step: "04",
-    title: "Sesi Foto Berjalan Tertib",
-    desc: "Tidak ada bentrok jadwal. Setiap sesi sudah dikurasi waktu start dan end yang jelas. Fotografer tahu jam berapa harus siap, dan kapan sesi berakhir untuk persiapan klien berikutnya.",
+    title: "Sesi foto berjalan tertib",
+    desc: "Setiap sesi punya jam mulai dan selesai yang jelas, jadi tidak ada jadwal yang bentrok.",
   },
   {
-    step: "05",
-    title: "Upload Foto ke Cloud",
-    desc: "Setelah sesi, Anda upload foto hasil ke Google Drive atau cloud storage yang tersambung. Sistem kami handle kompresi dan backup otomatis.",
+    title: "Tempel link Google Drive",
+    desc: "Setelah sesi, unggah hasil foto ke Google Drive Anda seperti biasa, lalu tempel link-nya di halaman pesanan di dashboard.",
   },
   {
-    step: "06",
-    title: "Klien Dapat Link Download Otomatis",
-    desc: "Link Google Drive + instruksi download otomatis dikirim ke WhatsApp klien dalam hitungan detik. Klien tinggal buka link dan download. Tidak perlu Anda manual chat.",
+    title: "Link terkirim ke WhatsApp klien",
+    desc: "Sistem mengirim link hasil foto ke WhatsApp klien. Anda tidak perlu membuka chat satu per satu.",
   },
 ];
 
 const BENEFITS = [
   {
-    title: "Efisiensi Waktu",
-    desc: "Studio bisa handle 3-5x lebih banyak klien tanpa tambah staff, karena proses otomatis.",
+    icon: CalendarCheck,
+    title: "Efisiensi waktu",
+    desc: "Admin tidak perlu lagi mencocokkan jadwal dan bukti transfer lewat chat.",
   },
   {
-    title: "Pembayaran Terjamin",
-    desc: "Tidak ada lagi piutang menggantung atau klien yang kabur. Bayar duluan, jadwal terkunci.",
+    icon: ShieldCheck,
+    title: "Pembayaran terjamin",
+    desc: "Klien membayar DP sebelum jadwal terkonfirmasi, jadi tidak ada slot yang ditahan tanpa kepastian.",
   },
   {
-    title: "Klien Puas",
-    desc: "Pengalaman professional, komunikasi clear, hasil cepat. Rating tinggi = referral lebih banyak.",
-  },
-  {
-    title: "Data Aman",
-    desc: "Semua data klien, transaksi, dan foto backup di cloud terenkripsi. Tidak perlu takut kehilangan.",
+    icon: Smile,
+    title: "Klien puas",
+    desc: "Klien bisa melihat harga, jadwal, dan status pembayarannya kapan saja dari halaman pesanan.",
   },
 ];
 
 export default function HowItWorksPage() {
-  const reduceMotion = useReducedMotion();
-  const router = useRouter();
-
   return (
-    <main className="relative min-h-[100dvh] bg-transparent text-white transition-all duration-300 overflow-x-hidden">
-      {/* Background */}
-      <div className="fixed inset-0 z-[-1] pointer-events-none transform-gpu will-change-transform">
-        <Bokeh count={5} />
-        <StudioBeam />
-        <SparkleDeco count={4} />
-      </div>
+    <>
+      <section className="pb-10 pt-16 sm:pt-24">
+        <Container size="lg">
+          <Reveal className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Cara kerja</p>
+            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-5xl">
+              Dari booking sampai hasil foto, tanpa chat bolak-balik.
+            </h1>
+            <p className="mt-5 text-lg text-muted text-pretty">
+              Klien memesan dan membayar sendiri. Anda menerima jadwal yang sudah pasti, lalu mengirim hasil foto dari satu dashboard.
+            </p>
+          </Reveal>
+        </Container>
+      </section>
 
-      <div className="relative z-10">
-        {/* HERO */}
-        <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-24">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors mb-8"
-            >
-              <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
-            </Link>
+      <section className="border-y border-line bg-surface/40 py-16 md:py-0">
+        <HowItWorksStepper steps={STUDIO_STEPS} />
+      </section>
 
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                Cara Kerja AndStudio
-              </h1>
+      <Section>
+        <Container size="lg">
+          <SectionHeading eyebrow="Alur lengkap" title="Enam langkah dalam satu sesi." />
+          <RevealGroup className="mt-12 grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            {FULL_STEPS.map((s, i) => (
+              <RevealItem key={s.title} className="bg-canvas p-6">
+                <span className="font-mono text-sm tabular-nums text-accent">0{i + 1}</span>
+                <h3 className="mt-3 font-medium text-ink">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{s.desc}</p>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </Container>
+      </Section>
 
-              <p className="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl">
-                Dari klien booking hingga foto terkirim, semua otomatis dan mudah. Inilah
-                alur lengkapnya.
-              </p>
-            </motion.div>
-          </div>
-        </section>
+      <Section tone="raised">
+        <Container size="lg">
+          <SectionHeading eyebrow="Manfaat" title="Yang berubah untuk studio Anda." />
+          <RevealGroup className="mt-12 grid gap-8 sm:grid-cols-3">
+            {BENEFITS.map((b) => (
+              <RevealItem key={b.title}>
+                <b.icon className="size-5 text-accent" aria-hidden />
+                <h3 className="mt-4 font-medium text-ink">{b.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{b.desc}</p>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </Container>
+      </Section>
 
-        {/* STEPS */}
-        <section className="relative py-16 sm:py-24">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="space-y-8 relative">
-              {/* Vertical line connecting steps */}
-              <div className="absolute left-4 sm:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-white/20 to-transparent transform sm:-translate-x-1/2"></div>
-
-              {STEPS.map((item, i) => (
-                <motion.div
-                  key={item.step}
-                  initial={reduceMotion ? false : { opacity: 0, x: i % 2 === 0 ? -24 : 24 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1, duration: 0.5 }}
-                  viewport={{ once: true }}
-                  className={`flex gap-6 sm:gap-0 ${i % 2 === 0 ? "sm:flex-row" : "sm:flex-row-reverse"}`}
-                >
-                  {/* Step number dot */}
-                  <div className="flex flex-col items-center flex-shrink-0 sm:w-1/2">
-                    <div className="w-10 h-10 rounded-full bg-white/10 border border-white/30 flex items-center justify-center z-10 relative">
-                      <span className="text-sm font-bold text-white">{item.step}</span>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className={`flex-1 ${i % 2 === 0 ? "sm:text-right sm:pr-12" : "sm:pl-12"}`}>
-                    <h3 className="text-xl font-bold text-white mb-3">{item.title}</h3>
-                    <p className="text-slate-400 leading-relaxed">{item.desc}</p>
-                  </div>
-                </motion.div>
-              ))}
+      <Section>
+        <Container size="md" className="text-center">
+          <Reveal>
+            <h2 className="text-3xl font-semibold tracking-tight text-ink text-balance">Coba alurnya di studio Anda.</h2>
+            <p className="mx-auto mt-3 max-w-lg text-muted">Trial 14 hari dengan semua fitur. Tidak perlu kartu kredit.</p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button href="/daftar" size="lg">
+                Mulai Trial 14 Hari
+              </Button>
+              <Button href="/pricing" size="lg" variant="secondary">
+                Lihat harga
+              </Button>
             </div>
-          </div>
-        </section>
-
-        {/* BENEFITS */}
-        <section className="relative py-16 sm:py-24 border-t border-white/10">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              viewport={{ once: true }}
-              className="mb-12"
-            >
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-                Hasil yang Dirasakan Studio
-              </h2>
-              <p className="text-slate-400 max-w-2xl">
-                Bukan hanya teknologi, tapi dampak nyata untuk bisnis Anda
-              </p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {BENEFITS.map((benefit, i) => (
-                <motion.div
-                  key={benefit.title}
-                  initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1, duration: 0.5 }}
-                  viewport={{ once: true }}
-                  className="border border-white/10 rounded-xl p-6"
-                >
-                  <h3 className="text-lg font-bold text-white mb-3">{benefit.title}</h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">{benefit.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="relative py-16 sm:py-24 border-t border-white/10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6">
-                Siap Transform Studio Anda?
-              </h2>
-
-              <motion.div
-                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.5 }}
-                viewport={{ once: true }}
-                className="flex flex-col sm:flex-row items-center justify-center gap-4"
-              >
-                <StarBorder
-                  as="button"
-                  className="backdrop-blur-3xl w-full sm:w-auto font-medium"
-                  backgroundColor="rgba(10, 9, 8, 0.9)"
-                  color="#34d399"
-                  trailColor="#ffffff"
-                  radius={99}
-                  theme="dark"
-                  stars={2}
-                  sparkle
-                  onClick={() => router.push("/daftar")}
-                >
-                  Mulai Uji Coba Gratis
-                  <svg className="ml-2 w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>
-                  </svg>
-                </StarBorder>
-
-                <button
-                  onClick={() => router.push("/faq")}
-                  className="px-6 py-3 rounded-full border border-white/20 text-white hover:border-white/50 transition-colors font-medium"
-                >
-                  Lihat FAQ
-                </button>
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
-
-        <div className="h-8"></div>
-      </div>
-    </main>
+          </Reveal>
+        </Container>
+      </Section>
+    </>
   );
 }
