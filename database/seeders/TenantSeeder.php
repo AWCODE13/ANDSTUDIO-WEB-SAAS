@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 /**
@@ -36,7 +37,7 @@ class TenantSeeder extends Seeder
         User::create([
             'name'     => 'Superadmin Andcode',
             'email'    => 'admin@andcode.digital',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make($this->passwordFor('superadmin_password')),
             'role'     => 'superadmin',
             'phone'    => '081234567890',
         ]);
@@ -76,7 +77,7 @@ class TenantSeeder extends Seeder
             'tenant_id' => $tenant->id,
             'name'      => 'Admin Kaviagraduation',
             'email'     => 'admin@kaviagraduation.com',
-            'password'  => Hash::make('password123'),
+            'password'  => Hash::make($this->passwordFor('tenant_admin_password')),
             'role'      => 'tenant_admin',
             'phone'     => '081234567890',
         ]);
@@ -137,5 +138,26 @@ class TenantSeeder extends Seeder
                 '--days' => 7,
             ]
         );
+    }
+
+    /**
+     * Kata sandi akun awal dari config/seeding.php (env). Di lokal tanpa env: "password".
+     * Di luar lokal tanpa env: acak, supaya tidak ada kata sandi yang tertulis di kode.
+     */
+    private function passwordFor(string $key): string
+    {
+        $value = (string) config("seeding.{$key}");
+
+        if ($value !== '') {
+            return $value;
+        }
+
+        if (app()->environment('local')) {
+            return 'password';
+        }
+
+        $this->command?->warn("seeding.{$key} kosong: akun dibuat dengan kata sandi acak. Isi env SEED_* atau pakai Lupa kata sandi.");
+
+        return Str::random(40);
     }
 }

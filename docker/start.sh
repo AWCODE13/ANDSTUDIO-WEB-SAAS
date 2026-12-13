@@ -32,4 +32,13 @@ done
 php artisan db:seed --force
 php artisan optimize:clear
 
+# Penjadwal Laravel (kedaluwarsa booking tiap menit, langganan harian, pengingat WA H-1).
+# Tanpa ini tidak ada tugas terjadwal yang jalan di produksi.
+(
+  while true; do
+    php artisan schedule:run --no-interaction >> /proc/1/fd/1 2>&1 || true
+    sleep 60
+  done
+) &
+
 exec apache2-foreground
