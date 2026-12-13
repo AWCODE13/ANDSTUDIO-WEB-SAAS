@@ -1,32 +1,103 @@
 @import "tailwindcss";
-@import "../components/SpecularButton.css";
 
-html {
-  scroll-behavior: smooth;
+/* Varian dark mengikuti kelas .dark dari ThemeContext, bukan setelan OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================
+   AndStudio — token desain
+   Spec: docs/superpowers/specs/2026-12-13-public-ui-redesign-design.md §6
+   ========================================================== */
+
+:root {
+  --canvas: #f7f5f1;
+  --surface: #ffffff;
+  --surface-2: #efece6;
+  --line: rgb(26 25 23 / 0.1);
+  --line-strong: rgb(26 25 23 / 0.2);
+  --ink: #1a1917;
+  --muted: #6b675f;
+  --accent: #b1662b;
+  --accent-hover: #9a5622;
+  --accent-ink: #ffffff;
+  --success: #3d7f53;
+  --warning: #9a7a12;
+  --danger: #b04532;
+  color-scheme: light;
 }
 
-html, body {
-  color: #ffffff;
-  background: transparent;
+.dark {
+  --canvas: #0e0e0d;
+  --surface: #161614;
+  --surface-2: #1e1d1b;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --ink: #f2f0ec;
+  --muted: #a19d95;
+  --accent: #c2773a;
+  --accent-hover: #d68a4b;
+  --accent-ink: #0e0e0d;
+  --success: #4f9d69;
+  --warning: #c9a227;
+  --danger: #c4553f;
+  color-scheme: dark;
 }
 
-@media (max-width: 768px) {
-  header, .pill-nav {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background-color: rgba(10, 9, 8, 0.95) !important;
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--font-playfair), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 12px;
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.12), 0 12px 32px -12px rgb(0 0 0 / 0.35);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-page-enter: page-enter 0.4s var(--ease-out-soft) both;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
-
-/* ==========================================================
-   ANDstudio - Slate + Cyan Professional Theme
-   Light & Dark Mode + iOS Glassmorphism
-   ========================================================== */
-
-/* ==========================================================
-   Tetra-style Aurora Gradients (Dark/Light Responsive)
-   Uses .dark class selector from ThemeContext
-   ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -36,149 +107,5 @@ html, body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* CTA Inner Glow */
-.cta-glow {
-  background: radial-gradient(ellipse at center, rgba(212,175,55,0.1) 0%, rgba(140,110,74,0.06) 50%, transparent 80%);
-}
-.dark .cta-glow {
-  background: radial-gradient(ellipse at center, rgba(212,175,55,0.25) 0%, rgba(140,110,74,0.15) 50%, transparent 80%);
-}
-
-/* ==========================================================
-   Studio Decor Animations
-   ========================================================== */
-
-/* Camera fly animation */
-@keyframes camera-fly {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  50% { transform: translate(40px, -40px) rotate(90deg); }
-  100% { transform: translate(0, 0) rotate(0deg); }
-}
-@keyframes camera-fly-alt {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  50% { transform: translate(-40px, -30px) rotate(-90deg); }
-  100% { transform: translate(0, 0) rotate(0deg); }
-}
-
-/* Float frame animation */
-@keyframes float-frame {
-  0% { opacity: 0; transform: translateY(20px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-/* Aperture spin animation */
-@keyframes aperture {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* Bokeh pulse animation */
-@keyframes bokeh {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 0.3; }
-}
-
-/* Beam sweep animation */
-@keyframes beam {
-  0% { opacity: 0; transform: rotate(-5deg); }
-  50% { opacity: 0.08; transform: rotate(5deg); }
-  100% { opacity: 0; transform: rotate(-5deg); }
-}
-
-/* Sparkle animation */
-@keyframes sparkle {
-  0% { transform: scale(0.8); opacity: 0.3; }
-  50% { transform: scale(1.2); opacity: 0.8; }
-  100% { transform: scale(0.8); opacity: 0.3; }
-}
-
-/* Animated border spin */
-@keyframes spin-slow {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* Animation utility classes */
-.animate-camera-fly {
-  animation: camera-fly 14s ease-in-out infinite;
-}
-.animate-camera-fly-alt {
-  animation: camera-fly-alt 18s ease-in-out infinite;
-}
-.animate-float-frame {
-  animation: float-frame 6s ease-in-out infinite alternate;
-}
-.animate-aperture {
-  animation: aperture 40s linear infinite;
-}
-.animate-bokeh {
-  animation: bokeh 7s ease-in-out infinite alternate;
-}
-.animate-beam {
-  animation: beam 9s ease-in-out infinite alternate;
-}
-.animate-sparkle {
-  animation: sparkle 4s ease-in-out infinite;
-}
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
-}
-
-/* ==========================================================
-   Andstudio - Slate + Cyan Professional Theme
-   Light & Dark Mode + iOS Glassmorphism
-   ========================================================== */
-
-@theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
-  --font-logo: 'Playfair Display', serif;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.1), 0 4px 12px -2px rgb(0 0 0 / 0.15);
-  --shadow-lifted: 0 4px 12px rgb(0 0 0 / 0.15), 0 12px 32px -8px rgb(0 0 0 / 0.25);
-  --shadow-glow: 0 0 0 1px rgb(6 182 212 / 0.2), 0 10px 30px -10px rgb(6 182 212 / 0.3);
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  --primary: 222.2 47.4% 11.2%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 222.2 84% 4.9%;
-  --radius-lg: 0.5rem;
-  --radius-md: 0.25rem;
-  --radius-sm: 0.125rem;
-
-  /* Custom tetra colors */
-  --color-amber: 212 175 55;
-  --color-bronze: 140 110 74;
-}
-
-@keyframes float {
-  0% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-20px) rotate(5deg);
-  }
-  100% {
-    transform: translateY(0px) rotate(0deg);
   }
 }

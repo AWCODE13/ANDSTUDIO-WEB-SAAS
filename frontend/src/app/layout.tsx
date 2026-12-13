@@ -1,23 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display, Geist_Mono } from "next/font/google";
-import { AnimatePresence } from "motion/react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { ShaderBackground } from "@/components/ShaderBackground";
+import { Plus_Jakarta_Sans, Playfair_Display, Geist_Mono } from "next/font/google";
 import ScrollToTop from "@/components/ScrollToTop";
 import ScrollRestoration from "@/components/ScrollRestoration";
 import { ThemeProvider } from "@/context/ThemeContext";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["600"],
 });
 
 const geistMono = Geist_Mono({
@@ -43,15 +39,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-  ],
+  themeColor: "#0e0e0d",
   width: "device-width",
   initialScale: 1,
 };
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`;
+const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'){t='dark';}document.documentElement.setAttribute('data-theme',t);if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -61,23 +54,17 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${playfair.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-[100dvh] flex flex-col text-foreground transition-colors overflow-x-hidden">
-        <ShaderBackground className="fixed inset-0 z-[-1] pointer-events-none transform-gpu will-change-transform w-full h-full" />
+      <body className="min-h-[100dvh] flex flex-col bg-canvas text-ink font-sans overflow-x-clip">
         <ThemeProvider>
           <ScrollRestoration />
-          <Navbar />
-          <AnimatePresence mode="wait">
-            <main className="flex-1 animate-page-enter overflow-x-hidden">
-              {children}
-            </main>
-          </AnimatePresence>
-          <Footer />
+          {children}
           <ScrollToTop />
         </ThemeProvider>
       </body>
