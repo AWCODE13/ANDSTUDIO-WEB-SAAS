@@ -49,6 +49,28 @@ diberi dua nilai sesuai media query. *(Panggilan saya; mengganti keputusan lama 
 **Bentuk:** radius kartu 18px, tombol 14px, chip `rounded-full`. Huruf tetap Plus Jakarta Sans; judul lebih tebal (800) dan lebih besar
 di HP (18–20px untuk judul langkah).
 
+## 3a. Revisi antislop (13 Des 2026, permintaan pemilik: "terapkan anti slop sederhana saja")
+
+Mockup acuan: `mockup-sederhana-v7.html` (companion). Keputusan ini mengalahkan bagian §3 yang bertentangan.
+- **Kaca hanya 2 elemen:** menu atas dan kartu tengah dinding album (kaca di atas foto memang perlu agar teks terbaca). Kartu, layar HP,
+  langkah, dan panel lain memakai permukaan solid + garis 1px.
+- **Gradasi tipis satu warna** (indigo memudar ke latar) hanya di hero dan blok ajakan daftar, untuk menandai titik masuk dan titik
+  aksi. Tidak ada teks bergradasi, tombol bergradasi, atau cahaya warna-warni di seluruh halaman.
+- **Warna:** latar netral, satu aksen indigo (#4350C8 terang / #8B95F5 gelap), hijau hanya untuk status sukses. Tombol solid, radius 10px
+  (bukan pil), kartu 14px.
+- **Motif identitas:** foto berbingkai putih seperti cetakan foto, dipakai konsisten di hero, dinding album, carousel, dan kartu paket.
+- **Font:** Plus Jakarta Sans (dibuat desainer Indonesia, cocok untuk produk lokal).
+- **Tanpa:** ikon emoji, label huruf besar berjarak lebar, panah dekoratif di tombol, badge klaim ("Akurasi 100%", "Konversi tinggi"),
+  autoplay carousel.
+- **Teks situs lama dipertahankan** (permintaan pemilik): menu Beranda, Fitur Unggulan, Studio Partner, Cara Kerja, Statistik, Cek
+  Pesanan, Daftar Studio; tagline "SAAS PHOTOGRAPHY MANAGEMENT"; judul "Fitur Operasional Siap Pakai", "Pengalaman Reservasi Mulus",
+  "Studio yang Menggunakan And Studio", "Siap Mengoperasikan Studio Tanpa Ribet Chat?" beserta subjudulnya. Isi kartu fitur dan
+  langkah dikoreksi sesuai audit klaim (DP 30%/lunas, tanpa add-on, tanpa pengingat H-1, tanpa multi-staff; kartu ke-6 diganti
+  "Cek Pesanan Mandiri" yang memang ada). Empat langkah alur menjadi judul di atas empat layar HP.
+- **Statistik:** angka asli dari `/api/stats`; angka 0 (mis. kepuasan klien sebelum ada ulasan) disembunyikan.
+- **Fitur:** daftar dua kolom bergaris, fitur pertama lebih besar, bukan 6 kartu identik.
+- **WhatsApp:** tombol "Tanya studio lewat WhatsApp" di kartu info studio, bukan tombol mengambang yang menutupi paket.
+
 ## 4. Foto dan carousel
 
 **Sumber foto, urutan prioritas:**
