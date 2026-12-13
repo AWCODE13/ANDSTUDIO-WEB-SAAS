@@ -86,4 +86,29 @@ class StaffAccessTest extends TestCase
 
         $this->assertNull(User::where('email', 'baru@s.test')->first());
     }
+
+    public function test_staff_login_goes_straight_to_bookings_without_error(): void
+    {
+        $this->post('/login', ['email' => 'staf1@s.test', 'password' => 'rahasia123'])
+            ->assertRedirect(route('tenant.bookings.index'));
+        $this->get('/login')->assertRedirect(route('tenant.bookings.index'));
+    }
+
+    public function test_canceled_studio_does_not_loop_staff_or_owner(): void
+    {
+        $this->tenant->update(['subscription_plan' => 'free', 'subscription_status' => 'canceled', 'trial_ends_at' => null, 'plan_expires_at' => null]);
+        $this->assertTrue($this->tenant->fresh()->isCanceled());
+
+        $this->actingAs($this->owner)->get('/app/billing')->assertOk();
+        $this->actingAs($this->owner)->get('/app/bookings')->assertRedirect(route('tenant.billing.index'));
+
+        $this->actingAs($this->staff)->get('/app/bookings')->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_staff_cannot_use_billing_api(): void
+    {
+        $this->actingAs($this->staff)->getJson('/api/tenant/billing')->assertForbidden();
+        $this->actingAs($this->staff)->postJson('/api/tenant/billing/checkout')->assertForbidden();
+    }
 }

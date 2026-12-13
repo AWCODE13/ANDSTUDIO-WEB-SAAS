@@ -56,6 +56,22 @@ class SubscriptionGate
 
         // Nonaktif: blokir total
         if ($tenant->isCanceled()) {
+            // Staf tidak bisa mengaktifkan langganan: keluarkan dengan pesan, jangan diputar ke halaman tagihan.
+            if ($user->isStaff()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()
+                    ->route('login')
+                    ->with('error', 'Langganan studio sedang berhenti. Hubungi pemilik studio.');
+            }
+
+            // Halaman tagihan sendiri harus tetap terbuka agar pemilik bisa mengaktifkan lagi.
+            if ($request->routeIs('tenant.billing.*')) {
+                return $next($request);
+            }
+
             return redirect()
                 ->route('tenant.billing.index')
                 ->with('error', 'Langganan Anda sudah berhenti. Aktifkan kembali untuk mengakses dashboard.');

@@ -134,4 +134,12 @@ class RescheduleTest extends TestCase
         $this->assertSame($this->new->id, $slots['2026-12-18'][0]['id']);
         $this->assertArrayNotHasKey('2026-12-16', $slots, 'slot lama yang terpakai tidak ikut');
     }
+
+    public function test_order_page_does_not_reveal_verification_digits(): void
+    {
+        $booking = $this->booking;
+        $phone = $this->getJson("/api/pesanan/{$booking->booking_code}")->assertOk()->json('data.customer_phone');
+        $this->assertStringNotContainsString(substr(preg_replace('/\D/', '', $booking->customer_phone), -4, 2), substr($phone, -4));
+        $this->assertStringEndsWith('****', $phone);
+    }
 }

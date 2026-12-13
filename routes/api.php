@@ -88,7 +88,10 @@ Route::middleware(['auth'])->prefix('tenant')->group(function () {
     Route::patch('/bookings/{booking}/archive', [BookingManageController::class, 'updateArchive'])->name('api.tenant.bookings.archive');
 
     // Billing & Subscription
-    Route::get('/billing', [TenantBillingController::class, 'show'])->name('api.tenant.billing.show');
-    Route::post('/billing/checkout', [TenantBillingController::class, 'checkout'])->name('api.tenant.billing.checkout');
-    Route::post('/billing/cancel/{invoice}', [TenantBillingController::class, 'cancel'])->name('api.tenant.billing.cancel');
+    // Khusus pemilik studio (staf ditolak 403)
+    Route::middleware(\App\Http\Middleware\OwnerOnly::class)->group(function () {
+        Route::get('/billing', [TenantBillingController::class, 'show'])->name('api.tenant.billing.show');
+        Route::post('/billing/checkout', [TenantBillingController::class, 'checkout'])->name('api.tenant.billing.checkout');
+        Route::post('/billing/cancel/{invoice}', [TenantBillingController::class, 'cancel'])->name('api.tenant.billing.cancel');
+    });
 });

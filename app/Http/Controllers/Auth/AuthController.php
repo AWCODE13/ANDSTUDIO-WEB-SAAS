@@ -17,7 +17,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('tenant.dashboard');
+            return redirect()->route(Auth::user()->isStaff() ? 'tenant.bookings.index' : 'tenant.dashboard');
         }
         return view('auth.login');
     }
@@ -79,7 +79,8 @@ class AuthController extends Controller
                 return redirect()->route('superadmin.dashboard');
             }
 
-            return redirect()->route('tenant.dashboard');
+            // Staf tidak punya dasbor keuangan: langsung ke daftar reservasi.
+            return redirect()->route(Auth::user()->isStaff() ? 'tenant.bookings.index' : 'tenant.dashboard');
         }
 
         // Catat aktivitas login gagal (jika email terdaftar)

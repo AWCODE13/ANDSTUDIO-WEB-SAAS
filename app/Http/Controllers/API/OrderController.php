@@ -429,7 +429,8 @@ class OrderController extends Controller
             return $digits;
         }
 
-        return mb_substr($digits, 0, 4).'****'.mb_substr($digits, -2);
+        // Ekor nomor disembunyikan penuh: 4 digit terakhir dipakai untuk verifikasi pindah jadwal.
+        return mb_substr($digits, 0, 4).str_repeat('*', mb_strlen($digits) - 4);
     }
 
     /**
