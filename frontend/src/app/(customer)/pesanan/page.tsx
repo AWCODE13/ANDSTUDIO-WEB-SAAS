@@ -3,7 +3,7 @@
 import { BackLink } from "@/components/ui/BackLink";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, isNotFound } from "@/lib/api";
+import { api, ApiError, isNotFound } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, RefreshCw, Search } from "lucide-react";
@@ -51,10 +51,15 @@ export default function PesananPage() {
         return result;
       } catch (err: any) {
         setOrders([]);
+        const status = err instanceof ApiError ? err.status : 0;
         setError(
           isNotFound(err)
             ? "Pesanan tidak ditemukan. Periksa lagi kode pesanan, email, atau nomor WhatsApp Anda."
-            : "Koneksi ke server sedang bermasalah. Coba lagi sebentar lagi."
+            : status === 429
+              ? "Terlalu banyak percobaan. Tunggu sekitar 1 menit, lalu coba lagi."
+              : status === 422
+                ? "Isian terlalu panjang. Masukkan kode pesanan, email, atau nomor WhatsApp saja (maksimal 100 karakter)."
+                : "Koneksi ke server sedang bermasalah. Coba lagi sebentar lagi."
         );
         return [];
       } finally {
@@ -120,6 +125,7 @@ export default function PesananPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Contoh: FS-ABCD-2110"
+              maxLength={100}
               required
               className="pl-10"
             />

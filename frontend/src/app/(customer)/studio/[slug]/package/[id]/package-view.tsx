@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, resolveMediaUrl } from "@/lib/api";
+import { api, ApiError, resolveMediaUrl } from "@/lib/api";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowLeft, Clock, Users, Wallet } from "lucide-react";
@@ -199,6 +199,18 @@ export default function PackageView({
         }, 1200);
       }
     } catch (err: any) {
+      if (err instanceof ApiError && err.status === 409) {
+        // Jam keburu diambil orang lain: muat ulang jam kosong, kembali ke langkah pilih jam.
+        setSelectedSlot(null);
+        setStep(2);
+        setError(err.message);
+        setLoading(false);
+        api
+          .getPackage(slug, id)
+          .then((res: any) => setData(res.data))
+          .catch(() => setError("Jam ini sudah dipesan. Muat ulang halaman untuk melihat jam terbaru."));
+        return;
+      }
       setError(err.message || "Gagal membuat booking");
       setLoading(false);
     }
@@ -249,7 +261,10 @@ export default function PackageView({
         setSelectedSlot(null);
       }}
       selectedSlot={selectedSlot}
-      onSelectSlot={setSelectedSlot}
+      onSelectSlot={(slot) => {
+        setSelectedSlot(slot);
+        setError(null);
+      }}
       form={formData}
       setForm={setFormData}
       step={step}

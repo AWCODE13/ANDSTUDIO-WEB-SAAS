@@ -57,7 +57,9 @@ Route::post('/studio/package/{packageId}/book', [BookingController::class, 'stor
 Route::get('/booking/success/{code}', [BookingController::class, 'success'])->name('api.booking.success');
 
 // Cari order (form pencarian)
-Route::get('/pesanan', [OrderController::class, 'lookup'])->name('api.order.lookup');
+Route::get('/pesanan', [OrderController::class, 'lookup'])
+    ->middleware('throttle:30,1') // cegah tebak email/nomor WA untuk mengintip pesanan orang
+    ->name('api.order.lookup');
 
 // Detail order
 Route::get('/pesanan/{code}', [OrderController::class, 'show'])->name('api.order.show');

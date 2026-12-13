@@ -164,7 +164,13 @@ export function BookingWizard({
                   })}
                 </div>
               </fieldset>
-              <p className="mt-3 text-xs text-muted">Hanya jam yang masih kosong yang ditampilkan.</p>
+              {(slotsByDate[selectedDate] ?? []).length === 0 ? (
+                <p className="rounded-[10px] border border-line bg-surface p-4 text-sm text-ink">
+                  Semua jam di tanggal ini sudah penuh. Tekan tombol kembali di atas untuk memilih tanggal lain.
+                </p>
+              ) : (
+                <p className="mt-3 text-xs text-muted">Hanya jam yang masih kosong yang ditampilkan.</p>
+              )}
             </>
           )}
         </div>

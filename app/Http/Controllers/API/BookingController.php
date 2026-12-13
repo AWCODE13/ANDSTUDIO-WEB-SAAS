@@ -53,8 +53,9 @@ class BookingController extends Controller
             if ($slot->status !== 'available') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Maaf, slot waktu ini baru saja dipesan.',
-                ], 422);
+                    'code'    => 'slot_taken',
+                    'message' => 'Maaf, jam ini baru saja dipesan orang lain. Silakan pilih jam lain.',
+                ], 409);
             }
 
             $bookingCode = 'FS-' . strtoupper(Str::random(4)) . '-' . date('dmy');
