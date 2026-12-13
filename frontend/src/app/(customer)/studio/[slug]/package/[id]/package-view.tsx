@@ -1,28 +1,24 @@
 "use client";
 
-import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import { api, resolveMediaUrl } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import {
-  ArrowLeft,
-  CalendarDays,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Loader2,
-  MapPin,
-  PartyPopper,
-  User,
-  Wallet,
-} from "lucide-react";
-import DepthCarousel from "@/components/DepthCarousel";
+import { id as idLocale } from "date-fns/locale";
+import { AlertCircle, ArrowLeft, CalendarDays, Check, CheckCircle2, Clock, User, Users, Wallet } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
-import Badge from "@/components/Badge";
-import { Bokeh, SparkleDeco } from "@/components/StudioDecor";
+import { PackageGallery } from "@/components/PackageGallery";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { Container } from "@/components/ui/Section";
+import { StateMessage } from "@/components/ui/StateMessage";
+import { cn } from "@/components/ui/cn";
+import { placeholderFor } from "@/lib/placeholder";
+import { rupiah, categoryLabel } from "@/lib/format";
+import { useStudioChrome } from "@/context/StudioChromeContext";
 
 type Slot = {
   id: number;
@@ -45,7 +41,9 @@ export default function PackageView({
 }) {
   const { slug, id } = use(params);
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
+  const { setStudio } = useStudioChrome();
+  const formRef = useRef<HTMLDivElement>(null);
+  const [formVisible, setFormVisible] = useState(false);
 
   const [data, setData] = useState<any>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -61,7 +59,6 @@ export default function PackageView({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   // Muat detail paket dari API.
   useEffect(() => {
@@ -84,13 +81,39 @@ export default function PackageView({
     return out;
   }, [data]);
 
-  const carouselItems = useMemo(() => {
+  const galleryImages = useMemo(() => {
     const photos = data?.package?.photos || [];
-    const packageName = data?.package?.name || "Photo";
-    return photos.map((p: any) => ({
-      image: resolveMediaUrl(p.photo_url) || "",
-      alt: packageName,
-    }));
+    const packageName = data?.package?.name || "Foto paket";
+    const list = photos
+      .map((p: any) => ({ src: resolveMediaUrl(p.photo_url) || "", alt: packageName }))
+      .filter((p: { src: string }) => p.src);
+    return list.length ? list : [{ src: placeholderFor(id, "package"), alt: packageName }];
+  }, [data, id]);
+
+  // Nama studio di header pelanggan (respons paket tidak memuat nama studio).
+  useEffect(() => {
+    let alive = true;
+    api
+      .getStudio(slug)
+      .then((res: any) => {
+        if (alive && res?.data?.tenant?.name) setStudio({ name: res.data.tenant.name, slug });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+      setStudio(null);
+    };
+  }, [slug, setStudio]);
+
+  // Bar bawah (mobile) disembunyikan saat form sudah terlihat agar tidak menutupi tombol.
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setFormVisible(entry.isIntersecting), {
+      rootMargin: "0px 0px -20% 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
   }, [data]);
 
   const dates = Object.keys(slotsByDate);
@@ -128,29 +151,27 @@ export default function PackageView({
     }
   };
 
+
+
   if (error && !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center bg-[#0b1220] p-8 rounded-2xl shadow-soft border border-white/10">
-          <h2 className="text-xl font-bold text-white mb-2">Error</h2>
-          <p className="text-slate-400 mb-6">{error}</p>
-          <Link
-            href={`/studio/${slug}`}
-            className="inline-block px-5 py-2.5 bg-blue-500 hover:bg-blue-400 text-white rounded-xl text-sm font-semibold transition-colors"
-          >
-            Kembali ke Katalog
-          </Link>
-        </div>
-      </div>
+      <StateMessage
+        icon={AlertCircle}
+        title="Paket tidak dapat dimuat"
+        description={error}
+        actions={<Button href={`/studio/${slug}`}>Kembali ke katalog</Button>}
+      />
     );
   }
 
   if (!data) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <Skeleton className="h-52 w-full rounded-2xl mb-8" />
-        <Skeleton className="h-96 w-full rounded-2xl" />
-      </div>
+      <Container size="lg" className="py-10">
+        <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
+          <Skeleton className="aspect-[4/3] w-full rounded-card" />
+          <Skeleton className="h-96 w-full rounded-card" />
+        </div>
+      </Container>
     );
   }
 
@@ -160,557 +181,337 @@ export default function PackageView({
       ? Number(pkg.price)
       : Number(pkg.price) * 0.3;
 
-  const inputClass =
-    "w-full px-4 py-3 border border-white/10 rounded-xl text-sm bg-[#0b1220] focus:ring-2 focus:ring-blue-400 focus:border-blue-400/30 outline-none transition placeholder:text-slate-400";
+  const scrollToForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const facts = [
+    { icon: Clock, label: "Durasi", value: `${pkg.duration_minutes} menit` },
+    { icon: Users, label: "Kapasitas", value: `Maks ${pkg.max_persons} orang` },
+    { icon: Wallet, label: "DP minimal", value: rupiah(pkg.down_payment_min) },
+  ];
 
   return (
-    <div className="relative">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 mesh-bg" />
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Back */}
-        <Link
-          href={`/studio/${slug}`}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-blue-400 transition-colors mb-5"
-        >
-          <ArrowLeft className="w-4 h-4" /> Kembali ke Katalog
+    <>
+      <Container size="lg" className="pb-28 pt-8 lg:pb-16">
+        <Link href={`/studio/${slug}`} className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden /> Kembali ke katalog
         </Link>
 
-        {/* Ringkasan paket - SPLIT LAYOUT: frame foto vertikal (kiri),
-            info paket (kanan). Semua section transparan (Unified Dark). */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-6"
-        >
-          {/* ══ KOLOM KIRI - Frame foto vertikal ══ */}
-          <div className="lg:col-span-5">
-            {pkg.photos && pkg.photos.length > 1 ? (
-              <div className="relative w-full h-[460px] sm:h-[520px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950/60">
-                <DepthCarousel
-                  items={carouselItems}
-                  cardWidth={260}
-                  cardHeight={520}
-                  radius={14}
-                  tint="#0f172a"
-                  depth={180}
-                  spread={85}
-                  tilt={19}
-                  tiltDirection="right"
-                  perspective={1400}
-                  visibleCards={3}
-                  falloff={0.2}
-                  blur={6}
-                  autoplay={true}
-                  loop={true}
-                  showControls={true}
-                  showIndicators={true}
-                  onClick={(index, item) => {
-                    setSelectedImage(item?.image || carouselItems[index]?.image || null);
-                  }}
-                />
-              </div>
-            ) : pkg.photos && pkg.photos.length === 1 ? (
-              <div className="relative w-full aspect-[3/4] max-h-[520px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950">
-                <img
-                  src={resolveMediaUrl(pkg.photos[0].photo_url)}
-                  alt={pkg.name}
-                  className="object-cover w-full h-full cursor-pointer transition-transform hover:scale-105"
-                  onClick={() => setSelectedImage(resolveMediaUrl(pkg.photos[0].photo_url) || null)}
-                />
-              </div>
-            ) : (
-              <div className="w-full aspect-[3/4] max-h-[520px] rounded-2xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-blue-400/25 flex items-center justify-center">
-                <span className="text-6xl">📸</span>
-              </div>
-            )}
-          </div>
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
+          {/* Kiri: galeri + info */}
+          <div className="min-w-0 space-y-8">
+            <PackageGallery images={galleryImages} />
 
-          {/* ══ KOLOM KANAN - Info paket ══ */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <div>
-              <Badge tone="blue">{pkg.category}</Badge>
-              <h1 className="text-2xl font-bold text-white mt-2 mb-1.5">
-                {pkg.name}
-              </h1>
-              <p className="text-slate-400 text-sm">{pkg.description}</p>
+            <div className="space-y-3">
+              {pkg.category && <Badge>{categoryLabel(pkg.category)}</Badge>}
+              <h1 className="text-3xl font-semibold tracking-tight text-ink">{pkg.name}</h1>
+              {pkg.description && <p className="max-w-prose text-base leading-relaxed text-muted">{pkg.description}</p>}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-xl">
-                <span className="text-[11px] text-slate-400 block">Harga</span>
-                <span className="font-bold text-white text-sm">
-                  Rp {Number(pkg.price).toLocaleString("id-ID")}
-                </span>
-              </div>
-              <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-xl">
-                <span className="text-[11px] text-emerald-400 block">
-                  DP minimal
-                </span>
-                <span className="font-bold text-emerald-300 text-sm">
-                  Rp {Number(pkg.down_payment_min).toLocaleString("id-ID")}
-                </span>
-              </div>
-              <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-xl">
-                <span className="text-[11px] text-slate-400 block">Durasi</span>
-                <span className="font-bold text-white text-sm">
-                  {pkg.duration_minutes} menit
-                </span>
-              </div>
-              <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-xl">
-                <span className="text-[11px] text-slate-400 block">
-                  Maks orang
-                </span>
-                <span className="font-bold text-white text-sm">
-                  {pkg.max_persons} org
-                </span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Stepper + form booking (full width, di bawah split layout) */}
-        <div className="bg-slate-900/50 backdrop-blur-sm rounded-2xl border border-slate-800 p-6 sm:p-8 shadow-soft">
-          <div className="flex items-center justify-between mb-8 relative">
-            <div
-              className="absolute top-5 left-[16%] right-[16%] h-0.5 bg-[#0b1220] hidden sm:block"
-              aria-hidden
-            />
-            {STEPS.map((s, i) => {
-              const done = step > s.id;
-              const active = step === s.id;
-              return (
-                <div
-                  key={s.id}
-                  className="relative flex flex-col items-center gap-2 flex-1"
-                >
-                  <motion.div
-                    animate={{
-                      scale: active ? 1.08 : 1,
-                    }}
-                    transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center z-10 transition-colors ${
-                      done
-                        ? "bg-emerald-500/100 text-white"
-                        : active
-                          ? "bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,0.8)]"
-                          : "bg-[#0b1220] text-slate-400"
-                    }`}
-                  >
-                    {done ? (
-                      <CheckCircle2 className="w-5 h-5" />
-                    ) : (
-                      <s.icon className="w-4.5 h-4.5" />
-                    )}
-                  </motion.div>
-                  <span
-                    className={`text-[11px] sm:text-xs font-semibold text-center ${
-                      active
-                        ? "text-white"
-                        : done
-                          ? "text-emerald-400"
-                          : "text-slate-400"
-                    }`}
-                  >
-                    {s.label}
-                  </span>
+            <dl className="grid grid-cols-3 divide-x divide-line rounded-card border border-line">
+              {facts.map((f) => (
+                <div key={f.label} className="space-y-1 p-4">
+                  <dt className="flex items-center gap-1.5 text-xs text-muted">
+                    <f.icon className="size-3.5" aria-hidden /> {f.label}
+                  </dt>
+                  <dd className="text-sm font-medium tabular-nums text-ink">{f.value}</dd>
                 </div>
-              );
-            })}
+              ))}
+            </dl>
           </div>
 
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-400/20 text-rose-300 text-sm flex items-start gap-2">
-              <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            {/* ===== STEP 1: Tanggal & Waktu ===== */}
-            <motion.div
-              animate={{ opacity: step === 1 ? 1 : 0.4 }}
-              className={step === 1 ? "block" : "hidden"}
-            >
-              <h3 className="text-sm font-bold text-white mb-3">
-                1. Pilih Tanggal
-              </h3>
-              {dates.length === 0 ? (
-                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/20 text-amber-800 text-sm">
-                  Belum ada jadwal tersedia untuk paket ini. Silakan hubungi admin
-                  studio.
+          {/* Kanan: ringkasan + form booking */}
+          <div ref={formRef} id="booking" className="min-w-0 scroll-mt-20 lg:sticky lg:top-20">
+            <Card className="overflow-hidden">
+              <div className="flex items-end justify-between gap-4 border-b border-line p-5">
+                <div>
+                  <span className="block text-xs text-muted">Harga paket</span>
+                  <span className="text-2xl font-semibold tabular-nums text-ink">{rupiah(pkg.price)}</span>
                 </div>
-              ) : (
-                <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-2">
-                  {dates.map((date) => (
-                    <motion.button
-                      key={date}
-                      type="button"
-                      whileHover={reduceMotion ? undefined : { y: -3 }}
-                      whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-                      onClick={() => {
-                        setSelectedDate(date);
-                        setSelectedSlot(slotsByDate[date][0]);
-                      }}
-                      className={`relative shrink-0 px-5 py-3 rounded-xl border text-sm font-semibold transition-colors ${
-                        selectedDate === date
-                          ? "border-blue-400/60 bg-blue-500/20 text-blue-100"
-                          : "border-white/10 bg-[#0b1220] text-slate-300 hover:border-white/25 hover:text-white"
-                      }`}
-                    >
-                      {selectedDate === date && (
-                        <motion.span
-                          layoutId="date-pill"
-                          className="absolute inset-0 rounded-xl border-2 border-blue-400"
-                          transition={{
-                            type: "spring",
-                            stiffness: 380,
-                            damping: 30,
-                          }}
-                        />
+                <span className="text-right text-xs text-muted">
+                  DP 30%
+                  <br />
+                  <span className="tabular-nums text-ink">{rupiah(Number(pkg.price) * 0.3)}</span>
+                </span>
+              </div>
+
+              {/* Langkah */}
+              <ol className="flex border-b border-line text-xs">
+                {STEPS.map((s) => {
+                  const done = step > s.id;
+                  const active = step === s.id;
+                  return (
+                    <li
+                      key={s.id}
+                      aria-current={active ? "step" : undefined}
+                      className={cn(
+                        "flex flex-1 items-center justify-center gap-1.5 py-3",
+                        active ? "font-medium text-ink" : done ? "text-accent" : "text-muted",
+                        active && "shadow-[inset_0_-2px_0_var(--accent)]",
                       )}
-                      <span className="relative block text-center">
-                        <span className="block text-[11px] uppercase tracking-wide opacity-75">
-                          {format(new Date(date), "EEE")}
-                        </span>
-                        <span className="block text-base">
-                          {format(new Date(date), "dd MMM")}
-                        </span>
-                      </span>
-                    </motion.button>
-                  ))}
-                </div>
-              )}
-
-              <h3 className="text-sm font-bold text-white mt-6 mb-3">
-                2. Pilih Waktu Sesi
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {selectedDate &&
-                  slotsByDate[selectedDate].map((slot: Slot, i: number) => (
-                    <motion.button
-                      key={slot.id}
-                      type="button"
-                      initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: i * 0.04, duration: 0.3 }}
-                      whileHover={reduceMotion ? undefined : { scale: 1.05 }}
-                      whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-                      onClick={() => setSelectedSlot(slot)}
-                      className={`px-4 py-3 rounded-xl border text-sm font-semibold flex flex-col items-center transition-colors ${
-                        selectedSlot?.id === slot.id
-                          ? "bg-gradient-to-br from-blue-500 to-cyan-400 text-white border-transparent shadow-[0_8px_20px_-8px_rgba(37,99,235,0.75)]"
-                          : "bg-[#0b1220] border-white/10 text-slate-200 hover:border-white/20 hover:bg-[#0b1220]"
-                      }`}
                     >
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 opacity-70" />
-                        {slot.start_time.substring(0, 5)}
-                      </span>
-                      <span className="text-[10px] opacity-70 mt-0.5">
-                        s/d {slot.end_time.substring(0, 5)}
-                      </span>
-                    </motion.button>
-                  ))}
-              </div>
+                      {done ? <Check className="size-3.5" aria-hidden /> : <span className="tabular-nums">{s.id}.</span>}
+                      {s.label}
+                    </li>
+                  );
+                })}
+              </ol>
 
-              {selectedSlot && (
-                <motion.button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-6 w-full sm:w-auto px-6 py-3 bg-[#0f172a] hover:bg-blue-500 text-white rounded-xl text-sm font-semibold transition-colors"
-                >
-                  Lanjut isi data pemesan →
-                </motion.button>
-              )}
-            </motion.div>
-
-            {/* ===== STEP 2: Data Pemesan ===== */}
-            <motion.div
-              animate={{ opacity: step === 2 ? 1 : 0.4 }}
-              className={step === 2 ? "block" : "hidden"}
-            >
-              <h3 className="text-sm font-bold text-white mb-4">
-                Data Pemesan
-              </h3>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                    Nama Lengkap
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.customer_name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, customer_name: e.target.value })
-                    }
-                    required
-                    placeholder="Nama sesuai KTP"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={formData.customer_email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, customer_email: e.target.value })
-                    }
-                    required
-                    placeholder="email@contoh.com"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                    Nomor WhatsApp
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData.customer_phone}
-                    onChange={(e) =>
-                      setFormData({ ...formData, customer_phone: e.target.value })
-                    }
-                    required
-                    placeholder="08xxxxxxxxxx"
-                    className={inputClass}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                    Catatan untuk studio (opsional)
-                  </label>
-                  <textarea
-                    value={formData.notes}
-                    onChange={(e) =>
-                      setFormData({ ...formData, notes: e.target.value })
-                    }
-                    rows={3}
-                    placeholder="Misal: request kostum tertentu, dekorasi, dll"
-                    className={`${inputClass} resize-none`}
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="px-5 py-3 bg-[#0b1220] border border-white/10 text-slate-200 rounded-xl text-sm font-semibold hover:bg-[#0b1220] transition-colors"
-                >
-                  ← Kembali
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className="flex-1 px-5 py-3 bg-[#0f172a] hover:bg-blue-500 text-white rounded-xl text-sm font-semibold transition-colors"
-                >
-                  Lanjut pilih pembayaran →
-                </button>
-              </div>
-            </motion.div>
-
-            {/* ===== STEP 3: Pembayaran ===== */}
-            <motion.div
-              animate={{ opacity: step === 3 ? 1 : 0.4 }}
-              className={step === 3 ? "block" : "hidden"}
-            >
-              <h3 className="text-sm font-bold text-white mb-4">
-                Pilih Opsi Pembayaran
-              </h3>
-
-              <div className="grid sm:grid-cols-2 gap-3 mb-6">
-                {[
-                  {
-                    value: "dp" as const,
-                    title: "Bayar DP (30%)",
-                    amount: Number(pkg.price) * 0.3,
-                    desc: "Sisa 70% bisa dilunasi via Midtrans atau langsung di studio.",
-                    badge: "Hemat",
-                  },
-                  {
-                    value: "full" as const,
-                    title: "Bayar Lunas (100%)",
-                    amount: Number(pkg.price),
-                    desc: "Lunasi sekarang, tidak ada sisa tagihan.",
-                    badge: "Recommended",
-                  },
-                ].map((opt) => (
-                  <motion.label
-                    key={opt.value}
-                    whileHover={reduceMotion ? undefined : { y: -3 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 22 }}
-                    className={`relative flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${
-                      formData.payment_option === opt.value
-                        ? "border-blue-400/40 bg-blue-500/10"
-                        : "border-white/10 bg-[#0b1220] hover:border-white/20"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment_option"
-                      value={opt.value}
-                      checked={formData.payment_option === opt.value}
-                      onChange={() =>
-                        setFormData({ ...formData, payment_option: opt.value })
-                      }
-                      className="mt-0.5 w-4 h-4 accent-blue-600"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-bold text-white text-sm">
-                          {opt.title}
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-300">
-                          {opt.badge}
-                        </span>
-                      </div>
-                      <span className="block text-lg font-extrabold text-white">
-                        Rp {opt.amount.toLocaleString("id-ID")}
-                      </span>
-                      <span className="block text-xs text-slate-400 mt-1 leading-relaxed">
-                        {opt.desc}
-                      </span>
-                    </div>
-                  </motion.label>
-                ))}
-              </div>
-
-              {/* Ringkasan tagihan */}
-              <div className="bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-blue-400/25 rounded-2xl p-5 mb-6">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-semibold text-slate-400">
-                    Harga paket normal
-                  </span>
-                  <span className="font-bold text-white">
-                    Rp {Number(pkg.price).toLocaleString("id-ID")}
-                  </span>
-                </div>
-                {formData.payment_option === "dp" && (
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-semibold text-slate-400">
-                      Sisa yang harus dibayar nanti
-                    </span>
-                    <span className="font-bold text-slate-400">
-                      Rp{" "}
-                      {(Number(pkg.price) * 0.7).toLocaleString("id-ID")}
-                    </span>
+              <div className="p-5">
+                {error && (
+                  <div role="alert" className="mb-5 flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 p-3 text-sm text-danger">
+                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    {error}
                   </div>
                 )}
-                <div className="flex justify-between items-center pt-2 border-t border-blue-400/25/70">
-                  <span className="text-sm font-bold text-slate-100">
-                    Total dibayar sekarang
-                  </span>
-                  <span className="text-2xl font-extrabold text-blue-300">
-                    Rp {amountToPay.toLocaleString("id-ID")}
-                  </span>
-                </div>
-                <p className="text-[11px] text-blue-400 mt-2">
-                  Pembayaran diproses aman melalui Midtrans. Slot terkunci 15
-                  menit setelah booking dibuat.
-                </p>
-              </div>
 
-              {/* Ringkasan pilihan */}
-              {selectedSlot && (
-                <div className="flex flex-wrap gap-2 mb-6">
-                  <Badge tone="blue">
-                    <CalendarDays className="w-3 h-3" />
-                    {format(new Date(selectedSlot.date), "d MMM yyyy")}
-                  </Badge>
-                  <Badge tone="sky">
-                    <Clock className="w-3 h-3" />
-                    {selectedSlot.start_time.substring(0, 5)} WIB
-                  </Badge>
-                  {formData.customer_name && (
-                    <Badge tone="slate">
-                      <User className="w-3 h-3" />
-                      {formData.customer_name}
-                    </Badge>
-                  )}
-                </div>
-              )}
+                {success ? (
+                  <div className="py-8 text-center">
+                    <CheckCircle2 className="mx-auto mb-3 size-10 text-success" aria-hidden />
+                    <h2 className="text-lg font-semibold text-ink">Booking berhasil dibuat</h2>
+                    <p className="mt-1 text-sm text-muted">Mengalihkan ke halaman pembayaran…</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit}>
+                    {/* ===== STEP 1: Tanggal & Waktu ===== */}
+                    <div className={step === 1 ? "block space-y-5" : "hidden"}>
+                      <fieldset>
+                        <legend className="mb-2.5 text-sm font-medium text-ink">Tanggal</legend>
+                        {dates.length === 0 ? (
+                          <p className="rounded-xl border border-warning/25 bg-warning/10 p-3 text-sm text-warning">
+                            Belum ada jadwal tersedia untuk paket ini. Silakan hubungi studio.
+                          </p>
+                        ) : (
+                          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+                            {dates.map((date) => {
+                              const active = selectedDate === date;
+                              return (
+                                <button
+                                  key={date}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => {
+                                    setSelectedDate(date);
+                                    setSelectedSlot(slotsByDate[date][0]);
+                                  }}
+                                  className={cn(
+                                    "w-16 shrink-0 rounded-xl border py-2 text-center transition-colors",
+                                    active ? "border-accent bg-accent/10 text-ink" : "border-line text-muted hover:border-line-strong hover:text-ink",
+                                  )}
+                                >
+                                  <span className="block text-[11px] uppercase tracking-wide">{format(new Date(date), "EEE", { locale: idLocale })}</span>
+                                  <span className="block text-sm font-semibold">{format(new Date(date), "dd MMM", { locale: idLocale })}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </fieldset>
 
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="px-5 py-3 bg-[#0b1220] border border-white/10 text-slate-200 rounded-xl text-sm font-semibold hover:bg-[#0b1220] transition-colors"
-                >
-                  ← Kembali
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading || !selectedSlot}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-blue-500 to-cyan-400 text-white rounded-xl text-sm font-semibold shadow-[0_12px_30px_-12px_rgba(37,99,235,0.75)] hover:shadow-[0_16px_38px_-12px_rgba(37,99,235,0.85)] transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Memproses...
-                    </>
-                  ) : (
-                    <>
-                      <PartyPopper className="w-4 h-4" /> Lanjut ke Pembayaran
-                      (Rp {amountToPay.toLocaleString("id-ID")})
-                    </>
-                  )}
-                </button>
-              </div>
-            </motion.div>
-          </form>
+                      {selectedDate && (
+                        <fieldset>
+                          <legend className="mb-2.5 text-sm font-medium text-ink">Waktu sesi</legend>
+                          <div className="grid grid-cols-3 gap-2">
+                            {slotsByDate[selectedDate].map((slot: Slot) => {
+                              const active = selectedSlot?.id === slot.id;
+                              return (
+                                <button
+                                  key={slot.id}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => setSelectedSlot(slot)}
+                                  className={cn(
+                                    "rounded-xl border py-2 text-center text-sm tabular-nums transition-colors",
+                                    active ? "border-accent bg-accent text-accent-ink" : "border-line text-ink hover:border-line-strong",
+                                  )}
+                                >
+                                  {slot.start_time.substring(0, 5)}
+                                  <span className={cn("block text-[10px]", active ? "opacity-80" : "text-muted")}>
+                                    s/d {slot.end_time.substring(0, 5)}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </fieldset>
+                      )}
 
-          {/* Sukses */}
-          {success && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="mt-6 p-6 bg-emerald-500/10 border border-emerald-400/25 rounded-2xl text-center"
-            >
-              <div className="w-14 h-14 bg-emerald-500/100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 className="w-7 h-7 text-white" />
+                      <Button className="w-full" disabled={!selectedSlot} onClick={() => setStep(2)}>
+                        Lanjut isi data pemesan
+                      </Button>
+                    </div>
+
+                    {/* ===== STEP 2: Data Pemesan ===== */}
+                    <div className={step === 2 ? "block space-y-4" : "hidden"}>
+                      <Field label="Nama lengkap" htmlFor="customer_name">
+                        <Input
+                          id="customer_name"
+                          type="text"
+                          autoComplete="name"
+                          value={formData.customer_name}
+                          onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
+                          required
+                          placeholder="Nama sesuai KTP"
+                        />
+                      </Field>
+                      <Field label="Email" htmlFor="customer_email">
+                        <Input
+                          id="customer_email"
+                          type="email"
+                          autoComplete="email"
+                          value={formData.customer_email}
+                          onChange={(e) => setFormData({ ...formData, customer_email: e.target.value })}
+                          required
+                          placeholder="email@contoh.com"
+                        />
+                      </Field>
+                      <Field label="Nomor WhatsApp" htmlFor="customer_phone" hint="Konfirmasi dan link hasil foto dikirim ke nomor ini.">
+                        <Input
+                          id="customer_phone"
+                          type="tel"
+                          autoComplete="tel"
+                          inputMode="tel"
+                          value={formData.customer_phone}
+                          onChange={(e) => setFormData({ ...formData, customer_phone: e.target.value })}
+                          required
+                          placeholder="08xxxxxxxxxx"
+                        />
+                      </Field>
+                      <Field label="Catatan untuk studio (opsional)" htmlFor="notes">
+                        <Textarea
+                          id="notes"
+                          value={formData.notes}
+                          onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                          rows={3}
+                          className="resize-none"
+                          placeholder="Misal: request kostum tertentu"
+                        />
+                      </Field>
+                      <div className="flex gap-2 pt-1">
+                        <Button variant="secondary" onClick={() => setStep(1)}>
+                          Kembali
+                        </Button>
+                        <Button
+                          className="flex-1"
+                          disabled={!formData.customer_name || !formData.customer_email || !formData.customer_phone}
+                          onClick={() => setStep(3)}
+                        >
+                          Lanjut ke pembayaran
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* ===== STEP 3: Pembayaran ===== */}
+                    <div className={step === 3 ? "block space-y-5" : "hidden"}>
+                      <fieldset className="space-y-2">
+                        <legend className="mb-2.5 text-sm font-medium text-ink">Opsi pembayaran</legend>
+                        {[
+                          {
+                            value: "dp" as const,
+                            title: "DP 30%",
+                            amount: Number(pkg.price) * 0.3,
+                            desc: "Sisa 70% dilunasi lewat Midtrans atau di studio.",
+                          },
+                          {
+                            value: "full" as const,
+                            title: "Lunas",
+                            amount: Number(pkg.price),
+                            desc: "Bayar penuh sekarang, tanpa sisa tagihan.",
+                          },
+                        ].map((opt) => {
+                          const active = formData.payment_option === opt.value;
+                          return (
+                            <label
+                              key={opt.value}
+                              className={cn(
+                                "flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors",
+                                active ? "border-accent bg-accent/5" : "border-line hover:border-line-strong",
+                              )}
+                            >
+                              <input
+                                type="radio"
+                                name="payment_option"
+                                value={opt.value}
+                                checked={active}
+                                onChange={() => setFormData({ ...formData, payment_option: opt.value })}
+                                className="mt-1 size-4 accent-[var(--accent)]"
+                              />
+                              <span className="flex-1">
+                                <span className="flex items-baseline justify-between gap-3">
+                                  <span className="text-sm font-medium text-ink">{opt.title}</span>
+                                  <span className="text-sm font-semibold tabular-nums text-ink">{rupiah(opt.amount)}</span>
+                                </span>
+                                <span className="mt-0.5 block text-xs text-muted">{opt.desc}</span>
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </fieldset>
+
+                      {selectedSlot && (
+                        <div className="space-y-2 rounded-xl bg-surface-2 p-4 text-sm">
+                          <div className="flex items-center gap-2 text-muted">
+                            <CalendarDays className="size-4" aria-hidden />
+                            <span className="text-ink">
+                              {format(new Date(selectedSlot.date), "EEEE, d MMM yyyy", { locale: idLocale })} · {selectedSlot.start_time.substring(0, 5)} WIB
+                            </span>
+                          </div>
+                          {formData.customer_name && (
+                            <div className="flex items-center gap-2 text-muted">
+                              <User className="size-4" aria-hidden />
+                              <span className="text-ink">{formData.customer_name}</span>
+                            </div>
+                          )}
+                          {formData.payment_option === "dp" && (
+                            <div className="flex justify-between border-t border-line pt-2 text-muted">
+                              <span>Sisa dibayar nanti</span>
+                              <span className="tabular-nums">{rupiah(Number(pkg.price) * 0.7)}</span>
+                            </div>
+                          )}
+                          <div className="flex items-baseline justify-between border-t border-line pt-2">
+                            <span className="font-medium text-ink">Dibayar sekarang</span>
+                            <span className="text-lg font-semibold tabular-nums text-ink">{rupiah(amountToPay)}</span>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex gap-2">
+                        <Button variant="secondary" onClick={() => setStep(2)}>
+                          Kembali
+                        </Button>
+                        <Button type="submit" className="flex-1" loading={loading} disabled={!selectedSlot}>
+                          {loading ? "Memproses…" : `Bayar ${rupiah(amountToPay)}`}
+                        </Button>
+                      </div>
+                      <p className="text-center text-xs text-muted">
+                        Pembayaran diproses lewat Midtrans. Slot dikunci 15 menit setelah booking dibuat.
+                      </p>
+                    </div>
+                  </form>
+                )}
               </div>
-              <h3 className="text-emerald-900 font-bold text-lg mb-1">
-                Booking Berhasil!
-              </h3>
-              <p className="text-emerald-300 text-sm">
-                Anda akan dialihkan ke halaman pembayaran.
-              </p>
-            </motion.div>
-          )}
+            </Card>
+          </div>
         </div>
+      </Container>
+
+      {/* Bar bawah mobile */}
+      <div
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 backdrop-blur-md transition-transform duration-300 ease-out-soft lg:hidden",
+          formVisible ? "translate-y-full" : "translate-y-0",
+        )}
+        aria-hidden={formVisible}
+      >
+        <Container className="flex items-center justify-between gap-4 py-3">
+          <div>
+            <span className="block text-[11px] text-muted">Harga paket</span>
+            <span className="text-lg font-semibold tabular-nums text-ink">{rupiah(pkg.price)}</span>
+          </div>
+          <Button onClick={scrollToForm} tabIndex={formVisible ? -1 : 0}>
+            Pilih jadwal
+          </Button>
+        </Container>
       </div>
-
-      {/* Lightbox Overlay */}
-      {selectedImage && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-4"
-          onClick={() => setSelectedImage(null)}
-        >
-          <button
-            className="absolute top-6 right-6 p-2 text-white/70 hover:text-emerald-400 rounded-full hover:bg-white/10 transition-all"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedImage(null);
-            }}
-          >
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-          <img
-            src={selectedImage}
-            alt="Enlarged view"
-            className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl border border-white/10"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
-    </div>
+    </>
   );
 }
