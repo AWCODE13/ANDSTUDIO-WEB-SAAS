@@ -1,5 +1,6 @@
 "use client";
 
+import { BackLink } from "@/components/ui/BackLink";
 import Link from "next/link";
 import { Camera, Clock, MapPin, RotateCw, Star, Users } from "lucide-react";
 import { use, useCallback, useEffect, useState } from "react";
@@ -113,7 +114,8 @@ export default function StudioView({
 
   return (
     <>
-      <Container size="lg" className="pt-8 pb-6 sm:pt-12">
+      <Container size="lg" className="pt-4 pb-6 sm:pt-6">
+        <BackLink href="/#studio" label="Semua studio" className="mb-3" />
         <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
           <PhotoCarousel images={carousel} label={`Foto ${tenant.name}`} priority />
 

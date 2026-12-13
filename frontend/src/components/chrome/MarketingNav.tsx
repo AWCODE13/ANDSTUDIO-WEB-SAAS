@@ -14,6 +14,7 @@ const LINKS = [
   { label: "Fitur Unggulan", href: "/#fitur" },
   { label: "Studio Partner", href: "/#studio" },
   { label: "Cara Kerja", href: "/#cara-kerja" },
+  { label: "Harga", href: "/pricing" },
   { label: "Statistik", href: "/#statistik" },
 ];
 

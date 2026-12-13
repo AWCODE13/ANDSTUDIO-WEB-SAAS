@@ -1,5 +1,7 @@
 "use client";
 
+import { BackLink } from "@/components/ui/BackLink";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, isNotFound } from "@/lib/api";
 import Link from "next/link";
@@ -99,6 +101,7 @@ export default function PesananPage() {
   return (
     <Container size="md" className="py-12 sm:py-16">
       <div className="mx-auto max-w-xl">
+        <BackLink href="/" label="Kembali" className="mb-4" />
         <h1 className="text-3xl font-semibold tracking-tight text-ink">Cek pesanan</h1>
         <p className="mt-2 text-sm text-muted">
           Masukkan kode booking, email, atau nomor WhatsApp yang dipakai saat memesan.
