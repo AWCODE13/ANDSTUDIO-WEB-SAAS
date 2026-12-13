@@ -76,7 +76,7 @@ export default function PricingPage() {
       <section className="pb-12 pt-16 sm:pt-24">
         <Container size="lg">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Harga</p>
+            <p className="text-sm font-semibold text-accent">Harga</p>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-5xl">Mulai gratis, upgrade saat studio Anda ramai.</h1>
             <p className="mt-5 text-lg text-muted">Semua akun baru mendapat trial 14 hari. Tidak perlu kartu kredit untuk mendaftar.</p>
           </Reveal>

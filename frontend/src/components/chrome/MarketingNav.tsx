@@ -1,54 +1,70 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
-import { cn } from "@/components/ui/cn";
 import { Wordmark } from "./Wordmark";
 import { ThemeToggle } from "./ThemeToggle";
-import { useScrolled } from "./useScrolled";
 
+/** Menu sama dengan situs lama; setiap tautan menuju bagian beranda yang ada. */
 const LINKS = [
-  { label: "Fitur", href: "/#fitur" },
-  { label: "Cara Kerja", href: "/how-it-works" },
-  { label: "Harga", href: "/pricing" },
-  { label: "Tentang", href: "/tentang" },
-  { label: "FAQ", href: "/faq" },
+  { label: "Beranda", href: "/" },
+  { label: "Fitur Unggulan", href: "/#fitur" },
+  { label: "Studio Partner", href: "/#studio" },
+  { label: "Cara Kerja", href: "/#cara-kerja" },
+  { label: "Statistik", href: "/#statistik" },
 ];
 
 export function MarketingNav() {
-  const pathname = usePathname();
-  const scrolled = useScrolled();
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.querySelector<HTMLElement>("a")?.focus();
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = prev;
     };
   }, [open]);
 
-  return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 border-b transition-colors duration-300",
-        scrolled || open ? "border-line bg-canvas/90 backdrop-blur-md" : "border-transparent bg-canvas/0",
-      )}
-    >
-      <Container className="flex h-16 items-center justify-between gap-6">
-        <Wordmark />
+  const close = () => {
+    setOpen(false);
+    toggleRef.current?.focus();
+  };
 
-        <nav aria-label="Utama" className="hidden items-center gap-1 lg:flex">
+  // Escape menutup; Tab berputar di dalam menu (reviewer #5).
+  const onPanelKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") return close();
+    if (e.key !== "Tab") return;
+    const items = panelRef.current?.querySelectorAll<HTMLElement>("a,button");
+    if (!items?.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  return (
+    <header className="glass sticky top-0 z-50 border-x-0 border-t-0">
+      <Container className="flex h-16 items-center justify-between gap-6">
+        <Wordmark tagline />
+
+        <nav aria-label="Utama" className="hidden items-center gap-1 xl:flex">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              aria-current={pathname === l.href ? "page" : undefined}
-              className="rounded-full px-3 py-2 text-sm text-muted transition-colors hover:text-ink aria-[current=page]:text-ink"
+              className="inline-flex h-11 items-center rounded-[10px] px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
             >
               {l.label}
             </Link>
@@ -56,7 +72,7 @@ export function MarketingNav() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Button href="/pesanan" variant="ghost" size="sm">
+          <Button href="/pesanan" variant="secondary" size="sm">
             Cek Pesanan
           </Button>
           <Button href="/daftar" size="sm">
@@ -65,34 +81,47 @@ export function MarketingNav() {
           <ThemeToggle />
         </div>
 
-        <div className="flex items-center gap-1 lg:hidden">
-          <ThemeToggle />
+        <div className="flex items-center gap-2 xl:hidden">
+          <span className="lg:hidden">
+            <ThemeToggle />
+          </span>
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? "Tutup menu" : "Buka menu"}
-            className="grid size-9 place-items-center rounded-full text-ink hover:bg-surface-2"
+            className="grid size-11 place-items-center rounded-[10px] border border-line bg-surface text-ink hover:bg-surface-2"
           >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
           </button>
         </div>
       </Container>
 
       {open && (
-        <div id="menu-mobile" className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-canvas lg:hidden">
+        <div
+          id="menu-mobile"
+          ref={panelRef}
+          onKeyDown={onPanelKey}
+          className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-canvas xl:hidden"
+        >
           <Container className="flex flex-col gap-1 py-6">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-xl px-2 py-3 text-lg font-medium text-ink hover:bg-surface-2">
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="flex min-h-12 items-center rounded-[10px] px-2 text-lg font-semibold text-ink hover:bg-surface-2"
+              >
                 {l.label}
               </Link>
             ))}
-            <div className="mt-6 grid gap-3">
-              <Button href="/daftar" size="lg">
+            <div className="mt-6 grid gap-3 lg:hidden">
+              <Button href="/daftar" size="lg" onClick={() => setOpen(false)}>
                 Daftar Studio
               </Button>
-              <Button href="/pesanan" variant="secondary" size="lg">
+              <Button href="/pesanan" variant="secondary" size="lg" onClick={() => setOpen(false)}>
                 Cek Pesanan
               </Button>
             </div>

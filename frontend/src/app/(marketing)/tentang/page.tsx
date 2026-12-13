@@ -27,27 +27,13 @@ const TEAM_VALUES = [
   },
 ];
 
-const TEAM_MEMBERS = [
-  { name: "Achmad Fauzin", role: "Founder & Product Lead", bio: "12 tahun pengalaman backend development. Punya studio foto sendiri di Bandung." },
-  { name: "Rina Sutrisno", role: "Co-Founder & Design", bio: "UX designer dari agensi branding. Peduli pada tipografi dan spacing." },
-  { name: "Budi Santoso", role: "Engineering Lead", bio: "Spesialis DevOps dan infrastruktur." },
-  { name: "Siti Nurhaliza", role: "Customer Success", bio: "Mantan project manager di studio foto. Paham kebutuhan klien dari dalam." },
-];
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("");
-
 export default function TentangPage() {
   return (
     <>
       <section className="pb-12 pt-16 sm:pt-24">
         <Container size="lg">
           <Reveal className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Tentang kami</p>
+            <p className="text-sm font-semibold text-accent">Tentang kami</p>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-5xl">
               Teknologi untuk studio foto yang lebih manusiawi.
             </h1>
@@ -63,14 +49,14 @@ export default function TentangPage() {
         <Container size="lg">
           <RevealGroup className="grid gap-5 md:grid-cols-2">
             <RevealItem className="rounded-card border border-line bg-surface p-7">
-              <h2 className="text-sm font-medium uppercase tracking-[0.14em] text-muted">Misi</h2>
+              <h2 className="text-sm font-semibold text-muted">Misi</h2>
               <p className="mt-3 text-lg text-ink text-pretty">
                 Membantu studio foto di Indonesia dengan teknologi yang mudah, aman, dan terjangkau, supaya mereka bisa fokus pada
                 fotografi, bukan administrasi.
               </p>
             </RevealItem>
             <RevealItem className="rounded-card border border-line bg-surface p-7">
-              <h2 className="text-sm font-medium uppercase tracking-[0.14em] text-muted">Visi</h2>
+              <h2 className="text-sm font-semibold text-muted">Visi</h2>
               <p className="mt-3 text-lg text-ink text-pretty">
                 Menjadi sistem manajemen studio foto yang paling dipercaya, dengan kualitas setara produk internasional dan tetap
                 memahami konteks UMKM Indonesia.
@@ -108,24 +94,6 @@ export default function TentangPage() {
               satu sistem.
             </p>
           </Reveal>
-        </Container>
-      </Section>
-
-      <Section tone="raised">
-        <Container size="lg">
-          <SectionHeading eyebrow="Tim" title="Orang di balik AndStudio." />
-          <RevealGroup className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM_MEMBERS.map((m) => (
-              <RevealItem key={m.name} className="rounded-card border border-line bg-canvas p-6">
-                <span aria-hidden className="grid size-11 place-items-center rounded-full bg-surface-2 text-sm font-semibold text-ink">
-                  {initials(m.name)}
-                </span>
-                <h3 className="mt-4 font-medium text-ink">{m.name}</h3>
-                <p className="text-sm text-accent">{m.role}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{m.bio}</p>
-              </RevealItem>
-            ))}
-          </RevealGroup>
         </Container>
       </Section>
 

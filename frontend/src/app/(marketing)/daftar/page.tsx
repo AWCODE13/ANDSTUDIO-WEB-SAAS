@@ -172,7 +172,7 @@ function DaftarContent() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-8">
             <fieldset className="space-y-4">
-              <legend className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-muted">Studio</legend>
+              <legend className="mb-1 text-sm font-semibold text-ink">Studio</legend>
               <Field label="Nama studio *" htmlFor="studio_name" hint="Dipakai untuk alamat halaman booking studio Anda.">
                 <Input
                   id="studio_name"
@@ -231,7 +231,7 @@ function DaftarContent() {
             </fieldset>
 
             <fieldset className="space-y-4">
-              <legend className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-muted">Akun pemilik</legend>
+              <legend className="mb-1 text-sm font-semibold text-ink">Akun pemilik</legend>
               <Field label="Nama Anda *" htmlFor="name">
                 <Input id="name" type="text" name="name" autoComplete="name" value={formData.name} onChange={handleChange} required placeholder="Nama lengkap" />
               </Field>

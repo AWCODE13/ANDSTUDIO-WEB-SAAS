@@ -61,10 +61,6 @@ const FAQ_GROUPS = [
     category: "Dukungan & onboarding",
     items: [
       {
-        q: "Apakah ada dukungan dalam bahasa Indonesia?",
-        a: "Tentu. Tim kami melayani dalam bahasa Indonesia lewat WhatsApp dan email.",
-      },
-      {
         q: "Bagaimana proses setup awal?",
         a: "Daftar akun, isi data studio (nama, lokasi, jam operasional), unggah logo, buat paket foto, lalu bagikan link halaman studio ke klien.",
       },
@@ -78,9 +74,9 @@ export default function FaqPage() {
       <section className="pb-6 pt-16 sm:pt-24">
         <Container size="md">
           <Reveal>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">FAQ</p>
+            <p className="text-sm font-semibold text-accent">FAQ</p>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-5xl">Pertanyaan yang sering diajukan.</h1>
-            <p className="mt-5 text-lg text-muted">Tidak menemukan jawabannya? Hubungi kami lewat WhatsApp atau email.</p>
+            <p className="mt-5 text-lg text-muted">Jawaban singkat untuk pemilik studio dan klien. Untuk status pesanan, buka halaman Cek Pesanan.</p>
           </Reveal>
         </Container>
       </section>
@@ -89,7 +85,7 @@ export default function FaqPage() {
         <Container size="md" className="space-y-14">
           {FAQ_GROUPS.map((g) => (
             <div key={g.category}>
-              <h2 className="mb-2 text-sm font-medium uppercase tracking-[0.14em] text-muted">{g.category}</h2>
+              <h2 className="mb-2 text-sm font-semibold text-muted">{g.category}</h2>
               <Accordion items={g.items} />
             </div>
           ))}

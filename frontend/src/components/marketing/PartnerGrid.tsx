@@ -1,10 +1,8 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, Star } from "lucide-react";
-import { ScrollScene } from "@/components/motion/ScrollScene";
+import { MapPin } from "lucide-react";
 import { resolveMediaUrl } from "@/lib/api";
 import { placeholderFor } from "@/lib/placeholder";
+import { rupiah } from "@/lib/format";
 
 export type PartnerStudio = {
   id: number;
@@ -16,67 +14,62 @@ export type PartnerStudio = {
   operational_start: string | null;
   operational_end: string | null;
   address: string | null;
+  packages_count?: number;
+  min_price?: number | string | null;
+  cover_photos?: string[];
 };
 
-/** Kartu studio partner. Masuk dengan rotateX 8° → 0 bertahap (GSAP, sekali jalan). */
+/** Kartu direktori studio: tiga foto paket asli (atau foto stok berlabel), nama, lokasi, jumlah paket. */
 export function PartnerGrid({ studios }: { studios: PartnerStudio[] }) {
   return (
-    <ScrollScene
-      className="grid gap-5 [perspective:1200px] sm:grid-cols-2 lg:grid-cols-3"
-      setup={({ root, gsap }) => {
-        gsap.from(gsap.utils.toArray<HTMLElement>("[data-partner-card]", root), {
-          rotateX: 8,
-          y: 24,
-          opacity: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          stagger: 0.08,
-          transformOrigin: "50% 0%",
-          scrollTrigger: { trigger: root, start: "top 85%", once: true },
-        });
-      }}
-    >
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {studios.map((studio) => {
-        const cover = resolveMediaUrl(studio.logo_url) || placeholderFor(studio.id, "studio");
-        const hasRating = studio.reviews_count > 0 && studio.rating !== null;
+        const real = (studio.cover_photos ?? []).map((u) => resolveMediaUrl(u) ?? u).filter(Boolean) as string[];
+        const photos = real.length
+          ? [...real, ...real, ...real].slice(0, 3)
+          : [0, 1, 2].map((i) => placeholderFor(`${studio.id}-${i}`, "studio"));
         return (
-          <article
-            key={studio.id}
-            data-partner-card
-            className="group relative overflow-hidden rounded-card border border-line bg-surface transition-colors hover:border-line-strong"
-          >
-            <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
-              <img src={cover} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-            </div>
-            <div className="space-y-2 p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-medium text-ink">{studio.name}</h3>
-                <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted">
-                  <Star className="size-3.5 fill-accent text-accent" aria-hidden />
-                  {hasRating ? Number(studio.rating).toFixed(1) : "Baru"}
-                </span>
+          <li key={studio.id}>
+            <Link
+              href={`/studio/${studio.slug}`}
+              className="group block overflow-hidden rounded-card border border-line bg-surface transition-colors hover:border-line-strong"
+            >
+              <div className="grid h-44 grid-cols-[2fr_1fr] gap-[3px] overflow-hidden bg-line">
+                <img src={photos[0]} alt="" width={400} height={352} loading="lazy" className="size-full min-h-0 object-cover" />
+                <div className="grid min-h-0 grid-rows-2 gap-[3px]">
+                  <img src={photos[1]} alt="" width={200} height={174} loading="lazy" className="size-full min-h-0 object-cover" />
+                  <img src={photos[2]} alt="" width={200} height={174} loading="lazy" className="size-full min-h-0 object-cover" />
+                </div>
               </div>
-              {studio.address && (
-                <p className="flex items-center gap-1.5 text-sm text-muted">
-                  <MapPin className="size-3.5 shrink-0" aria-hidden /> {studio.address}
-                </p>
-              )}
-              {(studio.operational_start || studio.operational_end) && (
-                <p className="flex items-center gap-1.5 text-sm text-muted">
-                  <Clock className="size-3.5 shrink-0" aria-hidden />
-                  {String(studio.operational_start ?? "").slice(0, 5)}–{String(studio.operational_end ?? "").slice(0, 5)} WIB
-                </p>
-              )}
-              <Link
-                href={`/studio/${studio.slug}`}
-                className="inline-flex items-center gap-1 pt-2 text-sm font-medium text-accent after:absolute after:inset-0 hover:text-accent-hover"
-              >
-                Lihat jadwal <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </div>
-          </article>
+              <div className="p-4">
+                <h3 className="text-lg font-bold text-ink underline-offset-4 group-hover:underline">{studio.name}</h3>
+                {studio.address && (
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                    <MapPin className="size-3.5" aria-hidden /> {studio.address}
+                  </p>
+                )}
+                {studio.packages_count ? (
+                  <p className="mt-2 text-sm font-semibold text-ink">
+                    {studio.packages_count} paket{studio.min_price ? `, mulai ${rupiah(studio.min_price)}` : ""}
+                  </p>
+                ) : null}
+                {!real.length && <p className="mt-1 text-xs text-muted">Foto contoh, studio belum mengunggah foto.</p>}
+              </div>
+            </Link>
+          </li>
         );
       })}
-    </ScrollScene>
+      <li>
+        <Link
+          href="/daftar"
+          className="grid h-full min-h-60 place-items-center rounded-card border border-dashed border-line-strong p-6 text-center text-sm text-muted transition-colors hover:border-accent hover:text-ink"
+        >
+          <span>
+            <span className="block font-semibold text-ink">Studio Anda bisa tampil di sini.</span>
+            Daftar dan coba gratis 14 hari.
+          </span>
+        </Link>
+      </li>
+    </ul>
   );
 }

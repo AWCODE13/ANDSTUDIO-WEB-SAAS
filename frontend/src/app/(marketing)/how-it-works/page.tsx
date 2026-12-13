@@ -62,7 +62,7 @@ export default function HowItWorksPage() {
       <section className="pb-10 pt-16 sm:pt-24">
         <Container size="lg">
           <Reveal className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Cara kerja</p>
+            <p className="text-sm font-semibold text-accent">Cara kerja</p>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-5xl">
               Dari booking sampai hasil foto, tanpa chat bolak-balik.
             </h1>

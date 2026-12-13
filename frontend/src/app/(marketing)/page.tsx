@@ -1,45 +1,54 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarDays, MessageCircle, ReceiptText, Wallet } from "lucide-react";
+import { Check } from "lucide-react";
 import { getBaseUrl, api } from "@/lib/api";
-import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
+
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:8000";
 import { CountUp } from "@/components/motion/CountUp";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { Container, Section, SectionHeading } from "@/components/ui/Section";
+import { Container, SectionHeading } from "@/components/ui/Section";
 import { Skeleton } from "@/components/Skeleton";
-import { HeroScene } from "@/components/marketing/HeroScene";
+import { AlbumWall } from "@/components/marketing/AlbumWall";
 import { HowItWorksStepper } from "@/components/marketing/HowItWorksStepper";
 import { PartnerGrid, type PartnerStudio } from "@/components/marketing/PartnerGrid";
 import { STUDIO_STEPS } from "@/components/marketing/steps";
 
+/** Enam fitur yang benar-benar ada di sistem (audit klaim, spec §3a). Fitur pertama paling penting. */
 const FEATURES = [
   {
-    icon: CalendarDays,
-    tag: "Jadwal",
-    title: "Kalender slot real-time",
-    desc: "Klien hanya melihat slot yang masih kosong. Slot dikunci saat booking dibuat, jadi dua klien tidak bisa memesan jam yang sama.",
+    tag: "Jadwal anti-bentrok",
+    title: "Kalender Slot Real-Time",
+    desc: "Klien memesan langsung dari kalender yang hanya menampilkan jam kosong. Jam yang sudah dipesan otomatis tertutup, tanpa konfirmasi manual berulang lewat chat.",
   },
   {
-    icon: Wallet,
-    tag: "Pembayaran",
-    title: "DP 30% atau lunas via Midtrans",
-    desc: "Klien membayar lewat QRIS, transfer bank, atau kartu. Status pesanan diperbarui begitu pembayaran diterima.",
+    tag: "Payment gateway",
+    title: "Otomasi Kasir & Midtrans",
+    desc: "Opsi DP 30% atau lunas via QRIS, VA, dan e-wallet. Status pesanan diperbarui otomatis begitu pembayaran berhasil.",
   },
   {
-    icon: MessageCircle,
-    tag: "WhatsApp",
-    title: "Konfirmasi dan link foto via WhatsApp",
-    desc: "Klien menerima konfirmasi pembayaran di WhatsApp. Link hasil foto cukup ditempel di dashboard, lalu dikirim ke klien.",
+    tag: "Katalog & pricing",
+    title: "Katalog Paket",
+    desc: "Tampilkan paket wisuda, self photo, hingga portrait lengkap dengan foto, durasi, dan harga yang jelas.",
   },
   {
-    icon: ReceiptText,
-    tag: "Keuangan",
-    title: "Laporan keuangan & pengeluaran",
-    desc: "Pemasukan dari booking, pengeluaran studio, dan penarikan dana tercatat di satu laporan.",
+    tag: "Integrasi WhatsApp",
+    title: "Notifikasi & File Delivery",
+    desc: "Konfirmasi booking terkirim otomatis ke WhatsApp klien. Setelah sesi, tempel tautan Google Drive di dashboard dan sistem mengirimkannya ke klien.",
+  },
+  {
+    tag: "Pembukuan studio",
+    title: "Laporan Finansial & Kasir",
+    desc: "Pantau pemasukan, pengeluaran, dan penarikan dana studio dalam satu dashboard.",
+  },
+  {
+    tag: "Layanan klien",
+    title: "Cek Pesanan Mandiri",
+    desc: "Klien cek status pesanan dan bayar sisa tagihan sendiri memakai kode pesanan, tanpa menghubungi admin.",
   },
 ];
+
+const HERO_PRINTS = ["/album/kavia-03.jpg", "/album/kavia-07.jpg", "/album/kavia-12.jpg"];
 
 export default function Home() {
   const [studios, setStudios] = useState<any[]>([]);
@@ -98,70 +107,118 @@ export default function Home() {
   }, []);
 
 
-  const exampleHref = studios[0]?.slug ? `/studio/${studios[0].slug}` : "#studio";
-
   const statItems = stats
     ? [
-        { label: "Studio aktif", value: stats.studio_partners, kind: "count" as const },
-        { label: "Total reservasi", value: stats.total_bookings, kind: "count" as const },
-        { label: "Rating rata-rata", value: stats.client_satisfaction, kind: "rating" as const },
-        { label: "Bulan beroperasi", value: stats.uptime_months, kind: "count" as const },
+        { label: "Studio Partner", value: stats.studio_partners, suffix: "" },
+        { label: "Total Reservasi", value: stats.total_bookings, suffix: "" },
+        { label: "Kepuasan Klien", value: stats.client_satisfaction, suffix: "/5" },
+        { label: "Bulan Beroperasi", value: stats.uptime_months, suffix: "" },
       ].filter((s) => Number(s.value) > 0)
     : [];
 
   return (
     <>
-      {/* Hero */}
-      <section className="overflow-clip pb-10 pt-14 sm:pt-20">
-        <Container className="grid items-center gap-12 lg:grid-cols-[1fr_minmax(0,560px)]">
-          <Reveal className="max-w-xl">
-            <Badge tone="accent">Untuk studio foto di Indonesia</Badge>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
-              Reservasi, pembayaran, dan jadwal studio dalam satu sistem.
+      {/* Hero: gradasi tipis satu warna menandai titik masuk halaman */}
+      <section className="wash-hero overflow-clip">
+        <Container className="grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
+          <div className="max-w-xl">
+            <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-ink text-balance sm:text-5xl lg:text-[3.6rem]">
+              Klien booking dan bayar sendiri. <span className="text-accent">Anda tinggal memotret.</span>
             </h1>
             <p className="mt-5 text-lg text-muted text-pretty">
-              Klien memilih slot dan membayar DP lewat Midtrans sendiri. Konfirmasinya sampai di WhatsApp mereka. Anda tinggal memotret.
+              Halaman booking untuk studio foto: klien pilih paket, pilih jam yang masih kosong, bayar DP lewat Midtrans, lalu dapat konfirmasi di WhatsApp.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button href="/daftar" size="lg">
-                Mulai Trial 14 Hari
+                Coba gratis 14 hari
               </Button>
-              <Button href={exampleHref} size="lg" variant="secondary">
-                Lihat Contoh Studio
+              <Button href="#cara-kerja" size="lg" variant="secondary">
+                Lihat alur klien
               </Button>
             </div>
-          </Reveal>
-          <HeroScene />
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+              {["Tanpa kartu kredit", "QRIS, transfer, e-wallet", "Konfirmasi otomatis di WA"].map((t) => (
+                <li key={t} className="inline-flex items-center gap-1.5">
+                  <Check className="size-4 text-success" aria-hidden /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="relative mx-auto h-[340px] w-full max-w-[460px] sm:h-[420px]" aria-hidden>
+            <div className="print absolute left-[4%] top-[12%] w-[44%] rotate-[-8deg]">
+              <img src={HERO_PRINTS[0]} alt="" width={300} height={375} className="aspect-[4/5] w-full object-cover" />
+            </div>
+            <div className="print absolute right-[2%] top-[2%] w-[46%] rotate-[6deg]">
+              <img src={HERO_PRINTS[1]} alt="" width={300} height={375} className="aspect-[4/5] w-full object-cover" />
+            </div>
+            <div className="print absolute left-[26%] top-[30%] z-10 w-[50%] rotate-[-1deg]">
+              <img src={HERO_PRINTS[2]} alt="" width={320} height={400} fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
+            </div>
+            <div className="absolute bottom-[2%] left-0 z-20 rounded-[12px] border border-line bg-surface px-4 py-3 shadow-[0_12px_30px_-16px_rgb(10_14_40/0.5)]">
+              <p className="text-xs font-semibold text-success">Booking baru</p>
+              <p className="text-sm font-bold text-ink">Graduation Basic</p>
+              <p className="text-xs text-muted">Contoh notifikasi di dashboard</p>
+            </div>
+          </div>
         </Container>
       </section>
 
-      {/* Fitur */}
-      <Section id="fitur">
+      {/* Fitur: daftar bergaris dua kolom, fitur pertama paling besar */}
+      <section id="fitur" className="scroll-mt-20 py-20 sm:py-24">
         <Container>
           <SectionHeading
-            eyebrow="Fitur"
-            title="Yang dikerjakan sistem, supaya Anda tidak perlu."
-            description="Empat hal yang biasanya menyita waktu admin studio, kini berjalan dari satu dashboard."
+            eyebrow="Standar arsitektur studio"
+            title="Fitur Operasional Siap Pakai"
+            description="Seluruh kebutuhan manajemen studio fotografi dirancang khusus untuk menghemat waktu dan meningkatkan kepuasan pelanggan."
           />
-          <RevealGroup className="mt-12 grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">
-            {FEATURES.map((f) => (
-              <RevealItem key={f.title} className="bg-canvas p-7">
-                <f.icon className="size-5 text-accent" aria-hidden />
-                <p className="mt-5 text-xs font-medium uppercase tracking-[0.14em] text-muted">{f.tag}</p>
-                <h3 className="mt-1 text-lg font-medium text-ink">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{f.desc}</p>
-              </RevealItem>
+          <ul className="mt-10 grid border-t border-line sm:grid-cols-2 sm:gap-x-12">
+            {FEATURES.map((f, i) => (
+              <li key={f.title} className={i === 0 ? "border-b border-line py-7 sm:col-span-2" : "border-b border-line py-6"}>
+                <p className="text-sm font-medium text-muted">{f.tag}</p>
+                <h3 className={i === 0 ? "mt-1 text-2xl font-bold text-ink sm:text-3xl" : "mt-1 text-lg font-bold text-ink"}>{f.title}</h3>
+                <p className={i === 0 ? "mt-2 max-w-3xl text-base text-muted" : "mt-1.5 text-sm text-muted"}>{f.desc}</p>
+              </li>
             ))}
-          </RevealGroup>
+          </ul>
         </Container>
-      </Section>
+      </section>
 
-      {/* Cara kerja */}
-      <section id="cara-kerja" className="scroll-mt-20 border-y border-line bg-surface/40 pt-20 sm:pt-28 md:pb-0 pb-20">
+      <AlbumWall />
+
+      {/* Direktori studio */}
+      <section id="studio" className="scroll-mt-20 py-20 sm:py-24">
         <Container>
           <SectionHeading
-            eyebrow="Cara kerja"
-            title="Dari booking sampai hasil foto, tanpa chat bolak-balik."
+            eyebrow="Direktori mitra"
+            title="Studio yang Menggunakan And Studio"
+            description="Jelajahi paket sesi foto nyata dan rasakan kemudahan sistem pemesanan yang dirasakan oleh pelanggan mereka."
+          />
+          <div className="mt-10">
+            {loading ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-72 w-full rounded-card" />
+                ))}
+              </div>
+            ) : studios.length === 0 ? (
+              <p className="rounded-card border border-dashed border-line-strong p-8 text-center text-sm text-muted">
+                Daftar studio belum bisa dimuat. Muat ulang halaman atau coba lagi nanti.
+              </p>
+            ) : (
+              <PartnerGrid studios={studios as PartnerStudio[]} />
+            )}
+          </div>
+        </Container>
+      </section>
+
+      {/* Alur: HP 3D yang berputar saat di-scroll (desktop) */}
+      <section id="cara-kerja" className="scroll-mt-20 border-y border-line bg-surface pb-20 pt-20 sm:pt-24 md:pb-0">
+        <Container>
+          <SectionHeading
+            eyebrow="Alur terstruktur"
+            title="Pengalaman Reservasi Mulus"
+            description="Otomasi dari saat pelanggan memilih jadwal hingga tautan galeri foto diterima tanpa hambatan."
           />
         </Container>
         <div className="mt-10 md:mt-0">
@@ -169,76 +226,60 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Studio partner */}
-      <Section id="studio">
+      {/* Statistik: hanya angka asli dari /api/stats yang lebih dari 0 */}
+      <section id="statistik" className="scroll-mt-20 py-20">
         <Container>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading eyebrow="Studio partner" title="Studio yang sudah memakai AndStudio." />
-          </div>
-          <div className="mt-10">
-            {loading ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="aspect-[4/3] w-full rounded-card" />
-                ))}
-              </div>
-            ) : studios.length === 0 ? (
-              <p className="rounded-card border border-line p-8 text-center text-sm text-muted">
-                Belum ada studio partner yang terdaftar.
-              </p>
-            ) : (
-              <PartnerGrid studios={studios as PartnerStudio[]} />
-            )}
-          </div>
-        </Container>
-      </Section>
-
-      {/* Statistik */}
-      {!statsLoading && statItems.length > 0 && (
-        <section className="border-y border-line py-16">
-          <Container>
-            <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          <SectionHeading eyebrow="Statistik" title="Angka langsung dari sistem" />
+          {statsLoading ? (
+            <Skeleton className="mt-8 h-20 w-full max-w-2xl rounded-card" />
+          ) : statItems.length === 0 ? (
+            <p className="mt-6 text-sm text-muted">Angka akan tampil setelah ada pesanan pertama.</p>
+          ) : (
+            <dl className="mt-8 grid grid-cols-2 gap-8 md:grid-cols-4">
               {statItems.map((s) => (
                 <div key={s.label}>
-                  <dt className="text-sm text-muted">{s.label}</dt>
-                  <dd className="mt-1 text-4xl font-semibold tracking-tight tabular-nums text-ink">
-                    {s.kind === "rating" ? (
-                      <>
-                        {Number(s.value).toLocaleString("id-ID", { maximumFractionDigits: 1 })}
-                        <span className="text-lg text-muted">/5</span>
-                      </>
-                    ) : (
-                      <CountUp to={Number(s.value)} />
-                    )}
+                  <dd className="text-4xl font-extrabold tracking-tight tabular-nums text-ink">
+                    {s.suffix ? Number(s.value).toLocaleString("id-ID", { maximumFractionDigits: 1 }) : <CountUp to={Number(s.value)} />}
+                    {s.suffix && <span className="text-lg text-muted">{s.suffix}</span>}
                   </dd>
+                  <dt className="mt-1 text-sm text-muted">{s.label}</dt>
                 </div>
               ))}
             </dl>
-          </Container>
-        </section>
-      )}
-
-      {/* CTA penutup */}
-      <Section>
-        <Container size="lg">
-          <Reveal className="rounded-card border border-line bg-surface px-6 py-14 text-center sm:px-14">
-            <h2 className="text-3xl font-semibold tracking-tight text-ink text-balance sm:text-4xl">
-              Siapkan halaman booking studio Anda hari ini.
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-muted">
-              Coba semua fitur selama 14 hari. Tidak perlu kartu kredit untuk mendaftar.
-            </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button href="/daftar" size="lg">
-                Mulai Trial 14 Hari
-              </Button>
-              <Button href="/pricing" size="lg" variant="ghost">
-                Lihat harga <ArrowRight className="size-4" aria-hidden />
-              </Button>
-            </div>
-          </Reveal>
+          )}
         </Container>
-      </Section>
+      </section>
+
+      {/* Ajakan daftar: gradasi tipis menandai titik aksi */}
+      <section className="pb-20">
+        <Container>
+          <div className="wash-cta flex flex-col gap-8 rounded-[18px] px-6 py-12 sm:px-12 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <p className="text-sm font-semibold opacity-80">Mulai transformasi digital</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+                Siap Mengoperasikan Studio Tanpa Ribet Chat?
+              </h2>
+              <p className="mt-3 opacity-85">
+                Beralih ke sistem reservasi mandiri dan pembukuan otomatis. Uji coba gratis 14 hari tanpa komitmen.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+              <a
+                href="/daftar"
+                className="inline-flex h-12 items-center justify-center rounded-[10px] bg-canvas px-6 font-semibold text-ink transition-opacity hover:opacity-90"
+              >
+                Daftarkan Studio Anda
+              </a>
+              <a
+                href={`${APP_URL}/login`}
+                className="inline-flex h-12 items-center justify-center rounded-[10px] border border-current/40 px-6 font-semibold transition-colors hover:bg-white/10"
+              >
+                Masuk ke Dashboard
+              </a>
+            </div>
+          </div>
+        </Container>
+      </section>
     </>
   );
 }
