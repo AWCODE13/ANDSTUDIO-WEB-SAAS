@@ -23,7 +23,7 @@ export function ScrollScene({
 }: {
   className?: string;
   children: ReactNode;
-  setup: (ctx: ScrollSceneContext) => void;
+  setup: (ctx: ScrollSceneContext) => void | (() => void);
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -39,7 +39,7 @@ export function ScrollScene({
         },
         (context) => {
           const { mobile } = context.conditions as { desktop: boolean; mobile: boolean };
-          setup({ root, isMobile: mobile, gsap, ScrollTrigger });
+          return setup({ root, isMobile: mobile, gsap, ScrollTrigger });
         },
         root,
       );
