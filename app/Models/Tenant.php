@@ -254,9 +254,6 @@ class Tenant extends Model
             ['label' => 'Booking per bulan', 'free' => '50 booking', 'pro' => 'Unlimited'],
             ['label' => 'Kirim link foto via WA', 'free' => true, 'pro' => true],
             ['label' => 'Laporan keuangan', 'free' => true, 'pro' => true],
-            ['label' => 'WhatsApp blast', 'free' => false, 'pro' => true],
-            ['label' => 'Custom domain', 'free' => false, 'pro' => true],
-            ['label' => 'Multi-staff', 'free' => '1 admin', 'pro' => 'Unlimited'],
         ];
 
         return $pro;
