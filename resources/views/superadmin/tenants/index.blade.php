@@ -19,19 +19,15 @@
     <!-- Stats -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         @foreach([
-            ['Total Studio', $stats['total'], 'text-base-content', '+3.2%'],
-            ['Plan Pro', $stats['pro'], 'text-success', '+8.4%'],
-            ['Partner', $stats['partner'], 'text-accent', '+2.1%'],
-            ['Aktif', $stats['active'], 'text-primary', '+5.6%'],
+            ['Total Studio', $stats['total'], 'text-base-content'],
+            ['Plan Pro', $stats['pro'], 'text-success'],
+            ['Partner', $stats['partner'], 'text-accent'],
+            ['Aktif', $stats['active'], 'text-primary'],
         ] as $stat)
             <div class="bg-base-100 rounded-xl border border-base-300 overflow-hidden">
                 <div class="stat">
                     <div class="stat-title text-[11px] sm:text-xs font-semibold text-base-content/60">{{ $stat[0] }}</div>
                     <div class="stat-value text-xl sm:text-2xl font-extrabold {{ $stat[2] }}">{{ $stat[1] }}</div>
-                    <div class="stat-desc flex items-center gap-1.5 mt-1">
-                        <span class="text-success font-bold text-xs">↑ {{ $stat[3] }}</span>
-                        <span class="text-[10px] text-base-content/60">vs bulan lalu</span>
-                    </div>
                 </div>
             </div>
         @endforeach

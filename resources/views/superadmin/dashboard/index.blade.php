@@ -20,19 +20,15 @@
     <!-- Stats -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
         @foreach([
-            [__('dashboard.stat_total_studio'), $stats['tenants'], '+10.8%', 'text-base-content', 'text-success', 'bg-primary/10 text-primary'],
-            [__('dashboard.stat_active_studio'), $stats['active_tenants'], '+4.2%', 'text-primary', 'text-success', 'bg-success/10 text-success'],
-            [__('dashboard.stat_bookings_today'), $stats['bookings_today'], '+12.5%', 'text-base-content', 'text-success', 'bg-accent/10 text-accent'],
-            [__('dashboard.stat_total_reviews'), $stats['reviews'], '+7.1%', 'text-accent', 'text-success', 'bg-warning/10 text-warning'],
+            [__('dashboard.stat_total_studio'), $stats['tenants'], '', 'text-base-content', 'text-success', 'bg-primary/10 text-primary'],
+            [__('dashboard.stat_active_studio'), $stats['active_tenants'], '', 'text-primary', 'text-success', 'bg-success/10 text-success'],
+            [__('dashboard.stat_bookings_today'), $stats['bookings_today'], '', 'text-base-content', 'text-success', 'bg-accent/10 text-accent'],
+            [__('dashboard.stat_total_reviews'), $stats['reviews'], '', 'text-accent', 'text-success', 'bg-warning/10 text-warning'],
         ] as $stat)
             <div class="bg-base-100 rounded-xl border border-base-300 overflow-hidden">
                 <div class="stat p-3 sm:p-4">
                     <div class="stat-title text-[11px] sm:text-xs font-semibold text-base-content/60">{{ $stat[0] }}</div>
                     <div class="stat-value text-xl sm:text-2xl font-extrabold {{ $stat[3] }}">{{ $stat[1] }}</div>
-                    <div class="stat-desc flex items-center gap-1.5 mt-1">
-                        <span class="{{ $stat[4] }} font-bold text-[10px] sm:text-xs">↑ {{ $stat[2] }}</span>
-                        <span class="text-[9px] sm:text-[10px] text-base-content/60">{{ __('dashboard.stat_vs_last_month') }}</span>
-                    </div>
                 </div>
             </div>
         @endforeach

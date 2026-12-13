@@ -86,6 +86,11 @@ class SettingsController extends Controller
 
         $user->update($validated);
 
+        // Tombol tema menyimpan lewat fetch: balas JSON. Redirect "back" diikuti browser sebagai PUT ke halaman lain (405).
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
+
         return back()->with('success', __('settings.saved'));
     }
 

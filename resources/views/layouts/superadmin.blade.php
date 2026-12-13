@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Superadmin') - ANDstudio Platform</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <!-- Theme persistence script - runs before body to prevent flash -->
     <script>
         (function() {
@@ -21,47 +21,47 @@
             } catch (e) {}
         })();
     </script>
-    <style>body { font-family: 'Inter', sans-serif; }</style>
+    <style>body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }</style>
 </head>
 <body class="bg-base-200 text-base-content antialiased flex h-screen overflow-hidden min-h-screen">
     <!-- SIDEBAR -->
     <aside class="w-64 bg-base-100 border-r border-base-300 flex flex-col justify-between shrink-0 h-full hidden lg:flex">
         <div>
-            <div class="h-24 flex items-center px-8 gap-3">
-                <img src="{{ asset('images/studio.png') }}" alt="ANDstudio" class="h-10 w-auto object-contain">
-                <span class="block text-[10px] uppercase tracking-widest text-primary font-semibold mt-1">{{ __('nav.superadmin') }}</span>
+            <div class="h-16 flex items-center gap-2 px-6">
+                <span class="font-['Playfair_Display',serif] text-[22px] font-semibold tracking-tight text-base-content">andstudio<span class="text-primary">.</span></span>
+                <span class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">{{ __('nav.superadmin') }}</span>
             </div>
 
-            <div class="px-6 mb-3 text-xs font-bold text-base-content/50 tracking-wider">PLATFORM</div>
-            <nav class="px-4 space-y-1.5">
+            <div class="px-6 pt-4 pb-1.5 text-[11.5px] font-semibold text-base-content/60">Platform</div>
+            <nav class="px-3 space-y-0.5">
                 <a href="{{ route('superadmin.dashboard') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.dashboard') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.dashboard') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     {{ __('nav.dashboard') }}
                 </a>
                 <a href="{{ route('superadmin.tenants.index') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.tenants.*') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.tenants.*') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     {{ __('nav.tenants.index') }}
                 </a>
                 <a href="{{ route('superadmin.tenants.create') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.tenants.create') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.tenants.create') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     {{ __('nav.tenants.create') }}
                 </a>
                 <a href="{{ route('superadmin.settings') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.settings*') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.settings*') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     {{ __('nav.settings') }}
                 </a>
                 <a href="{{ route('superadmin.analytics') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.analytics*') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.analytics*') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     {{ __('nav.analytics') }}
                 </a>
                 <a href="{{ route('superadmin.withdrawals.index') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.withdrawals.*') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.withdrawals.*') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     Pencairan
                     @php $__pendingWd = \App\Models\Withdrawal::withoutGlobalScopes()->where('status', 'pending')->count(); @endphp
                     @if ($__pendingWd > 0)
@@ -70,16 +70,16 @@
                 </a>
             </nav>
 
-            <div class="px-6 mt-6 mb-3 text-xs font-bold text-base-content/50 tracking-wider">MODERASI</div>
-            <nav class="px-4 space-y-1.5">
+            <div class="px-6 pt-4 pb-1.5 text-[11.5px] font-semibold text-base-content/60">Moderasi</div>
+            <nav class="px-3 space-y-0.5">
                 <a href="{{ route('superadmin.reviews.index') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.reviews.*') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.reviews.*') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     {{ __('nav.reviews.index') }}
                 </a>
                 <a href="{{ route('superadmin.review-requests.index') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold {{ request()->routeIs('superadmin.review-requests.*') ? 'bg-primary text-primary-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-200 transition' }}">
-                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                   class="flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-lg text-sm transition-colors {{ request()->routeIs('superadmin.review-requests.*') ? 'bg-primary/10 text-base-content font-semibold' : 'text-base-content/75 font-medium hover:bg-base-200 hover:text-base-content' }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60" aria-hidden="true"></span>
                     {{ __('nav.review-requests.index') }}
                     @php $pendingCount = \App\Models\ReviewDeletionRequest::withoutGlobalScopes()->pending()->count(); @endphp
                     @if ($pendingCount > 0)
@@ -89,9 +89,9 @@
             </nav>
         </div>
 
-        <div class="p-6 border-t border-base-300 flex items-center justify-between">
+        <div class="px-5 py-4 border-t border-base-300 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold text-primary-content">
+                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
                     {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                 </div>
                 <div>
@@ -108,7 +108,7 @@
 
     <!-- KONTEN -->
     <div class="flex-1 flex flex-col h-full overflow-hidden min-h-0">
-        <header class="h-16 sm:h-20 bg-base-100/80 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20 border-b border-base-300">
+        <header class="h-16 bg-base-100 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20 border-b border-base-300">
             <div class="flex items-center gap-3">
                 <!-- Hamburger Menu Toggle (Mobile) -->
                 <button id="sidebar-toggle-mobile" class="lg:hidden w-10 h-10 rounded-xl bg-base-200 hover:bg-base-300 text-base-content/70 hover:text-base-content transition flex items-center justify-center">

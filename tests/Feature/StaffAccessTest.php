@@ -111,4 +111,14 @@ class StaffAccessTest extends TestCase
         $this->actingAs($this->staff)->getJson('/api/tenant/billing')->assertForbidden();
         $this->actingAs($this->staff)->postJson('/api/tenant/billing/checkout')->assertForbidden();
     }
+
+    public function test_theme_toggle_saves_as_json_without_redirect(): void
+    {
+        $this->actingAs($this->owner)
+            ->putJson('/app/settings', ['theme' => 'light', 'locale' => 'id', 'country' => 'ID'])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->assertSame('light', $this->owner->fresh()->theme);
+    }
 }
