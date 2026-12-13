@@ -336,6 +336,9 @@ export const api = {
         operational_start: string | null;
         operational_end: string | null;
         address: string | null;
+        packages_count: number;
+        min_price: number | string | null;
+        cover_photos: string[];
       }>;
     }>(`/studios`),
 

@@ -25,11 +25,21 @@ class StudioController extends Controller
                 $q->withoutGlobalScopes()->where('is_active', true);
             })->get();
 
+        // Ringkasan paket aktif per studio untuk kartu direktori (jumlah, harga termurah, 3 foto sampul).
+        $packages = Package::withoutGlobalScopes()
+            ->whereIn('tenant_id', $tenants->pluck('id'))
+            ->where('is_active', true)
+            ->with(['photos' => fn ($q) => $q->withoutGlobalScopes()->orderBy('sort_order')])
+            ->orderBy('id')
+            ->get()
+            ->groupBy('tenant_id');
+
         // Rata-rata rating dari ulasan pelanggan (1 query untuk semua studio).
         $aggregates = StudioReview::aggregateByTenant();
 
-        $studios = $tenants->map(function ($tenant) use ($aggregates) {
+        $studios = $tenants->map(function ($tenant) use ($aggregates, $packages) {
             $aggregate = $aggregates[$tenant->id] ?? ['rating' => null, 'reviews_count' => 0];
+            $own = $packages[$tenant->id] ?? collect();
 
             return [
                 'id'                => $tenant->id,
@@ -42,6 +52,9 @@ class StudioController extends Controller
                 'operational_start' => $tenant->operational_start,
                 'operational_end'   => $tenant->operational_end,
                 'address'           => $tenant->address,
+                'packages_count'    => $own->count(),
+                'min_price'         => $own->min('price'),
+                'cover_photos'      => $own->flatMap->photos->take(3)->map->url->values(),
             ];
         });
 

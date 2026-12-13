@@ -1,12 +1,23 @@
-const COUNT = 6;
+const WISUDA = ["wisuda-1", "wisuda-2", "wisuda-3", "wisuda-4", "wisuda-5", "wisuda-6"];
+const KELUARGA = ["keluarga-1", "keluarga-2", "keluarga-3"];
+const ALL = [...WISUDA, ...KELUARGA];
 
-/**
- * Gambar pengganti stabil untuk studio/paket tanpa foto (spec §9).
- * Kunci yang sama selalu mendapat gambar yang sama.
- */
-export function placeholderFor(key: string | number, kind: "studio" | "package" = "package"): string {
-  const s = `${kind}:${key}`;
+function hash(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return `/placeholders/backdrop-${(h % COUNT) + 1}.svg`;
+  return h;
+}
+
+/**
+ * Foto stok pengganti untuk studio/paket yang belum punya foto (spec §4).
+ * Kunci yang sama selalu mendapat foto yang sama; kategori memilih kelompok foto yang cocok.
+ */
+export function placeholderFor(
+  key: string | number,
+  kind: "studio" | "package" = "package",
+  category?: string | null,
+): string {
+  const c = (category ?? "").toLowerCase();
+  const pool = /grad|wisuda/.test(c) ? WISUDA : /famil|keluarga/.test(c) ? KELUARGA : ALL;
+  return `/placeholders/${pool[hash(`${kind}:${key}`) % pool.length]}.jpg`;
 }

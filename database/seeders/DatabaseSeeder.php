@@ -14,5 +14,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TenantSeeder::class,
         ]);
+
+        // Studio demo hanya untuk lokal; jangan ikut ke produksi.
+        if (app()->environment('local')) {
+            $this->call(DemoStudioSeeder::class);
+        }
     }
 }
