@@ -66,6 +66,10 @@ Route::get('/pesanan/{code}', [OrderController::class, 'show'])->name('api.order
 Route::post('/pesanan/{code}/bayar-sisa', [OrderController::class, 'payBalance'])->name('api.order.pay-balance');
 
 // Perpanjang batas waktu pembayaran
+// Pindah jadwal mandiri oleh klien
+Route::get('/pesanan/{code}/jadwal', [OrderController::class, 'rescheduleSlots'])->name('api.order.reschedule-slots');
+Route::post('/pesanan/{code}/reschedule', [OrderController::class, 'reschedule'])->name('api.order.reschedule');
+
 Route::post('/pesanan/{code}/perpanjang', [OrderController::class, 'extendDeadline'])->name('api.order.extend');
 
 // Halaman snap Midtrans untuk pelunasan sisa

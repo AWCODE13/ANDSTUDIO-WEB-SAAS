@@ -4,9 +4,15 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\BookingSlot;
 use App\Models\Payment;
 use App\Models\StudioReview;
+use App\Services\BookingExpiryService;
+use App\Services\BookingWANotificationService;
 use App\Services\MidtransService;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -141,6 +147,11 @@ class OrderController extends Controller
                     'comment'       => $review->comment,
                     'created_at'    => $review->created_at?->toIso8601String(),
                 ] : null,
+                // Pindah jadwal mandiri (maks 1x, paling lambat 24 jam sebelum sesi)
+                'can_reschedule'      => $booking->rescheduleBlocker() === null,
+                'reschedule_used'     => (int) $booking->reschedule_count >= Booking::MAX_RESCHEDULES,
+                'reschedule_deadline' => $booking->rescheduleDeadline()?->toIso8601String(),
+
                 'can_review' => ($booking->booking_status === 'completed' || ($isFullyPaid && !empty($booking->drive_archive_url))) && ! $review,
             ],
         ]);
@@ -275,6 +286,137 @@ class OrderController extends Controller
     /**
      * Nomor WA dimasking (4 digit depan + 2 digit belakang).
      */
+    /**
+     * Jam kosong untuk pindah jadwal (paket yang sama, mulai besok-lusa ke depan).
+     */
+    public function rescheduleSlots(string $code)
+    {
+        $booking = Booking::withoutGlobalScopes()->where('booking_code', $code)->firstOrFail();
+
+        if ($booking->rescheduleBlocker() !== null) {
+            return response()->json(['success' => true, 'data' => ['slots' => (object) []]]);
+        }
+
+        BookingExpiryService::releaseExpired($booking->tenant_id, $booking->package_id);
+
+        $slots = BookingSlot::withoutGlobalScopes()
+            ->where('tenant_id', $booking->tenant_id)
+            ->where('package_id', $booking->package_id)
+            ->where('status', 'available')
+            ->where('date', '>=', now('Asia/Jakarta')->toDateString())
+            ->orderBy('date')->orderBy('start_time')
+            ->get()
+            ->filter(fn (BookingSlot $s) => $this->slotStartsInFuture($s))
+            ->groupBy(fn (BookingSlot $s) => Carbon::parse($s->date)->format('Y-m-d'))
+            ->map(fn ($group) => $group->map(fn (BookingSlot $s) => [
+                'id' => $s->id,
+                'start_time' => substr((string) $s->start_time, 0, 5),
+                'end_time' => substr((string) $s->end_time, 0, 5),
+            ])->values());
+
+        return response()->json(['success' => true, 'data' => ['slots' => (object) $slots->all()]]);
+    }
+
+    /**
+     * Klien memindah jadwal sendiri. Wajib 4 digit terakhir nomor WhatsApp pemesan,
+     * karena kode pesanan saja bisa dibagikan/ditebak.
+     */
+    public function reschedule(Request $request, string $code)
+    {
+        $validated = $request->validate([
+            'booking_slot_id' => 'required|integer',
+            'phone_last4'     => 'required|digits:4',
+        ]);
+
+        $booking = Booking::withoutGlobalScopes()->with(['package', 'tenant'])->where('booking_code', $code)->firstOrFail();
+
+        // Batasi tebakan 4 digit per pesanan (bukan per IP, karena IP di balik proxy bisa sama).
+        $limiterKey = 'reschedule:' . $booking->id;
+        if (RateLimiter::tooManyAttempts($limiterKey, 5)) {
+            return response()->json([
+                'success' => false,
+                'code'    => 'too_many_attempts',
+                'message' => 'Terlalu banyak percobaan. Coba lagi dalam ' . ceil(RateLimiter::availableIn($limiterKey) / 60) . ' menit.',
+            ], 429);
+        }
+
+        $digits = preg_replace('/\D/', '', (string) $booking->customer_phone);
+        if (! hash_equals(substr($digits, -4), $validated['phone_last4'])) {
+            RateLimiter::hit($limiterKey, 600);
+
+            return response()->json([
+                'success' => false,
+                'code'    => 'wrong_phone',
+                'message' => '4 digit terakhir nomor WhatsApp tidak cocok dengan pesanan ini.',
+            ], 403);
+        }
+
+        $messages = [
+            'not_allowed'     => 'Pesanan ini belum bisa dipindah jadwalnya. Pindah jadwal hanya untuk pesanan yang sudah dibayar.',
+            'reschedule_used' => 'Jadwal pesanan ini sudah pernah dipindah. Hubungi studio untuk perubahan berikutnya.',
+            'too_late'        => 'Pindah jadwal paling lambat 24 jam sebelum sesi. Hubungi studio untuk bantuan.',
+        ];
+
+        return DB::transaction(function () use ($booking, $validated, $messages) {
+            $booking = Booking::withoutGlobalScopes()->whereKey($booking->id)->lockForUpdate()->first();
+
+            if ($blocker = $booking->rescheduleBlocker()) {
+                return response()->json(['success' => false, 'code' => $blocker, 'message' => $messages[$blocker]], 422);
+            }
+
+            $slot = BookingSlot::withoutGlobalScopes()->whereKey($validated['booking_slot_id'])->lockForUpdate()->first();
+
+            if (! $slot || $slot->tenant_id !== $booking->tenant_id || $slot->package_id !== $booking->package_id
+                || $slot->id === $booking->booking_slot_id || ! $this->slotStartsInFuture($slot)) {
+                return response()->json(['success' => false, 'code' => 'invalid_slot', 'message' => 'Jam yang dipilih tidak tersedia untuk paket ini.'], 422);
+            }
+
+            if ($slot->status !== 'available') {
+                return response()->json([
+                    'success' => false,
+                    'code'    => 'slot_taken',
+                    'message' => 'Maaf, jam ini baru saja dipesan orang lain. Silakan pilih jam lain.',
+                ], 409);
+            }
+
+            $oldDate = $booking->booking_date?->format('Y-m-d');
+            $oldStart = substr((string) $booking->start_time, 0, 5);
+
+            if ($booking->booking_slot_id) {
+                BookingSlot::withoutGlobalScopes()->whereKey($booking->booking_slot_id)->update(['status' => 'available']);
+            }
+            $slot->update(['status' => 'reserved']);
+
+            $booking->forceFill([
+                'booking_slot_id'  => $slot->id,
+                'booking_date'     => Carbon::parse($slot->date)->format('Y-m-d'),
+                'start_time'       => $slot->start_time,
+                'end_time'         => $slot->end_time,
+                'reschedule_count' => (int) $booking->reschedule_count + 1,
+                'reminder_sent_at' => null,
+            ])->saveQuietly();
+
+            DB::afterCommit(fn () => BookingWANotificationService::sendRescheduleNotices($booking->fresh(['package', 'tenant']), $oldDate, $oldStart));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Jadwal berhasil dipindah.',
+                'data'    => [
+                    'booking_date' => $booking->booking_date->format('Y-m-d'),
+                    'start_time'   => substr((string) $booking->start_time, 0, 5),
+                    'end_time'     => substr((string) $booking->end_time, 0, 5),
+                ],
+            ]);
+        });
+    }
+
+    private function slotStartsInFuture(BookingSlot $slot): bool
+    {
+        $start = Carbon::parse(Carbon::parse($slot->date)->format('Y-m-d') . ' ' . substr((string) $slot->start_time, 0, 5), 'Asia/Jakarta');
+
+        return $start->isFuture();
+    }
+
     private function maskPhone(?string $phone): ?string
     {
         if (! $phone) {

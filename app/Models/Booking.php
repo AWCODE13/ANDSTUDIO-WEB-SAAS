@@ -196,4 +196,38 @@ class Booking extends Model
 
         $this->save();
     }
+
+    /** Klien boleh pindah jadwal sendiri sebanyak ini. */
+    public const MAX_RESCHEDULES = 1;
+
+    /** Batas pindah jadwal: 24 jam sebelum sesi dimulai (WIB). */
+    public function rescheduleDeadline(): ?\Carbon\Carbon
+    {
+        if (! $this->booking_date || ! $this->start_time) {
+            return null;
+        }
+
+        return \Carbon\Carbon::parse($this->booking_date->format('Y-m-d') . ' ' . substr((string) $this->start_time, 0, 5), 'Asia/Jakarta')->subDay();
+    }
+
+    /**
+     * Alasan pindah jadwal ditolak, atau null kalau boleh.
+     * not_allowed: belum dibayar / batal / selesai; reschedule_used: kuota habis; too_late: kurang dari 24 jam.
+     */
+    public function rescheduleBlocker(): ?string
+    {
+        if (! in_array($this->payment_status, ['partially_paid', 'paid'], true)
+            || in_array($this->booking_status, ['canceled', 'completed'], true)) {
+            return 'not_allowed';
+        }
+        if ((int) $this->reschedule_count >= self::MAX_RESCHEDULES) {
+            return 'reschedule_used';
+        }
+        $deadline = $this->rescheduleDeadline();
+        if (! $deadline || now('Asia/Jakarta')->greaterThanOrEqualTo($deadline)) {
+            return 'too_late';
+        }
+
+        return null;
+    }
 }
