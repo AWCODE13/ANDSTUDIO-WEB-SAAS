@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Camera, Clock, MapPin, RotateCw, Star, Users } from "lucide-react";
 import { use, useCallback, useEffect, useState } from "react";
 import { api, resolveMediaUrl, instagramHandle } from "@/lib/api";
-import { placeholderFor } from "@/lib/placeholder";
+import { fallbackTo, placeholderFor } from "@/lib/placeholder";
 import { rupiah } from "@/lib/format";
 import { categoryLabel } from "@/lib/labels";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
@@ -99,7 +99,13 @@ export default function StudioView({
 
   // Sampul studio = gabungan foto semua paket (maks 10); studio tanpa foto memakai foto stok.
   const studioPhotos = packages
-    .flatMap((p) => (p.photos ?? []).map((ph: any) => ({ src: resolveMediaUrl(ph.photo_url) ?? "", alt: `${tenant.name}, ${p.name}` })))
+    .flatMap((p) =>
+      (p.photos ?? []).map((ph: any, i: number) => ({
+        src: resolveMediaUrl(ph.photo_url) ?? "",
+        alt: `${tenant.name}, ${p.name}`,
+        fallback: placeholderFor(`${p.id}-${i}`, "package", p.category),
+      })),
+    )
     .filter((ph) => ph.src)
     .slice(0, 10);
   const carousel = studioPhotos.length
@@ -218,7 +224,7 @@ export default function StudioView({
               return (
                 <li key={pkg.id} className="flex gap-4 rounded-card border border-line bg-surface p-3 sm:p-4">
                   <Link href={`/studio/${slug}/package/${pkg.id}`} className="print block h-32 w-28 shrink-0 sm:h-36 sm:w-32" tabIndex={-1} aria-hidden>
-                    <img src={cover ?? ""} alt="" width={256} height={288} loading="lazy" className="size-full object-cover" />
+                    <img src={cover ?? ""} alt="" width={256} height={288} loading="lazy" onError={fallbackTo(placeholderFor(pkg.id, "package", pkg.category))} className="size-full object-cover" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="text-xs font-medium text-muted">{categoryLabel(pkg.category)}</p>

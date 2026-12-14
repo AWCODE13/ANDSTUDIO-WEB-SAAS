@@ -35,6 +35,7 @@ export default function StudioProfileView({
   const { setStudio } = useStudioChrome();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const [logoBroken, setLogoBroken] = useState(false);
   const [reviews, setReviews] = useState<{
     rating: number | null;
     reviews_count: number;
@@ -98,8 +99,8 @@ export default function StudioProfileView({
       {/* Identitas */}
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-card border border-line bg-surface">
-          {logo ? (
-            <Image src={logo} alt={`Logo ${t.name}`} width={96} height={96} className="size-full object-cover" />
+          {logo && !logoBroken ? (
+            <Image src={logo} alt={`Logo ${t.name}`} width={96} height={96} onError={() => setLogoBroken(true)} className="size-full object-cover" />
           ) : (
             <Camera className="size-8 text-muted" aria-hidden />
           )}

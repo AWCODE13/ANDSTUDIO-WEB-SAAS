@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { fallbackTo } from "@/lib/placeholder";
 
-export type CarouselImage = { src: string; alt: string };
+/** fallback: foto cadangan kalau src gagal dimuat. */
+export type CarouselImage = { src: string; alt: string; fallback?: string };
 
 /**
  * Carousel foto 3D: foto tengah besar, foto samping mundur dan miring.
@@ -95,6 +97,7 @@ export function PhotoCarousel({
                 draggable={false}
                 loading={priority && i === 0 ? "eager" : "lazy"}
                 fetchPriority={priority && i === 0 ? "high" : undefined}
+                onError={img.fallback ? fallbackTo(img.fallback) : undefined}
                 className="size-full object-cover"
               />
             </button>
@@ -223,7 +226,7 @@ function ZoomDialog({
           <ChevronLeft className="size-5" aria-hidden />
         </button>
       )}
-      <img src={image.src} alt={image.alt} className="max-h-[86vh] max-w-full rounded object-contain" />
+      <img src={image.src} alt={image.alt} onError={image.fallback ? fallbackTo(image.fallback) : undefined} className="max-h-[86vh] max-w-full rounded object-contain" />
       {multiple && (
         <button
           type="button"

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { resolveMediaUrl } from "@/lib/api";
-import { placeholderFor } from "@/lib/placeholder";
+import { fallbackTo, placeholderFor } from "@/lib/placeholder";
 import { rupiah } from "@/lib/format";
 import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 
@@ -36,10 +36,10 @@ export function PartnerGrid({ studios }: { studios: PartnerStudio[] }) {
               className="group block overflow-hidden rounded-card border border-line bg-surface transition-colors hover:border-line-strong"
             >
               <div className="grid h-44 grid-cols-[2fr_1fr] gap-[3px] overflow-hidden bg-line">
-                <img src={photos[0]} alt="" width={400} height={352} loading="lazy" className="size-full min-h-0 object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]" />
+                <img src={photos[0]} alt="" width={400} height={352} loading="lazy" onError={fallbackTo(placeholderFor(`${studio.id}-0`, "studio"))} className="size-full min-h-0 object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]" />
                 <div className="grid min-h-0 grid-rows-2 gap-[3px]">
-                  <img src={photos[1]} alt="" width={200} height={174} loading="lazy" className="size-full min-h-0 object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]" />
-                  <img src={photos[2]} alt="" width={200} height={174} loading="lazy" className="size-full min-h-0 object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]" />
+                  <img src={photos[1]} alt="" width={200} height={174} loading="lazy" onError={fallbackTo(placeholderFor(`${studio.id}-1`, "studio"))} className="size-full min-h-0 object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]" />
+                  <img src={photos[2]} alt="" width={200} height={174} loading="lazy" onError={fallbackTo(placeholderFor(`${studio.id}-2`, "studio"))} className="size-full min-h-0 object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]" />
                 </div>
               </div>
               <div className="p-4">

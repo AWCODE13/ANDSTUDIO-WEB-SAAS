@@ -21,3 +21,17 @@ export function placeholderFor(
   const pool = /grad|wisuda/.test(c) ? WISUDA : /famil|keluarga/.test(c) ? KELUARGA : ALL;
   return `/placeholders/${pool[hash(`${kind}:${key}`) % pool.length]}.jpg`;
 }
+
+/**
+ * onError untuk <img>: ganti ke foto cadangan sekali saja kalau file asli gagal dimuat
+ * (misalnya file upload sudah tidak ada di server). Tanpa ini, browser menampilkan ikon gambar rusak.
+ */
+export function fallbackTo(src: string) {
+  return (e: { currentTarget: HTMLImageElement }) => {
+    const img = e.currentTarget;
+    if (img.dataset.fallback) return;
+    img.dataset.fallback = "1";
+    img.removeAttribute("srcset");
+    img.src = src;
+  };
+}

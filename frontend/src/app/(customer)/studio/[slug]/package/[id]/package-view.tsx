@@ -69,7 +69,11 @@ export default function PackageView({
     const photos = data?.package?.photos || [];
     const packageName = data?.package?.name || "Foto paket";
     const list = photos
-      .map((p: any) => ({ src: resolveMediaUrl(p.photo_url) || "", alt: packageName }))
+      .map((p: any, i: number) => ({
+        src: resolveMediaUrl(p.photo_url) || "",
+        alt: packageName,
+        fallback: placeholderFor(`${id}-${i}`, "package", data?.package?.category),
+      }))
       .filter((p: { src: string }) => p.src);
     return list.length
       ? list
