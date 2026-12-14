@@ -43,4 +43,9 @@ php artisan optimize:clear
   done
 ) &
 
+# mod_php hanya jalan dengan mpm_prefork. Kalau image dasar ikut mengaktifkan MPM lain,
+# Apache menolak start ("More than one MPM loaded"), jadi pastikan hanya prefork yang aktif.
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+a2enmod mpm_prefork >/dev/null 2>&1 || true
+
 exec apache2-foreground
