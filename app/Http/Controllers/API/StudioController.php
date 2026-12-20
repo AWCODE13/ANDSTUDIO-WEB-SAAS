@@ -218,11 +218,12 @@ class StudioController extends Controller
         $availableSlots = BookingSlot::withoutGlobalScopes()
             ->where('tenant_id', $tenant->id)
             ->where('package_id', $package->id)
-            ->where('date', '>=', now()->toDateString())
+            ->where('date', '>=', now('Asia/Jakarta')->toDateString())
             ->where('status', 'available')
             ->orderBy('date')
             ->orderBy('start_time')
             ->get()
+            ->reject(fn (BookingSlot $slot) => $slot->hasStarted())
             ->groupBy('date');
 
         return response()->json([

@@ -47,8 +47,17 @@ class BookingController extends Controller
         return DB::transaction(function () use ($validated, $tenant, $package) {
             $slot = BookingSlot::withoutGlobalScopes()->where('id', $validated['booking_slot_id'])
                 ->where('tenant_id', $tenant->id)
+                ->where('package_id', $package->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($slot->hasStarted()) {
+                return response()->json([
+                    'success' => false,
+                    'code'    => 'slot_taken',
+                    'message' => 'Maaf, jam ini sudah lewat. Silakan pilih jam lain.',
+                ], 409);
+            }
 
             if ($slot->status !== 'available') {
                 return response()->json([
