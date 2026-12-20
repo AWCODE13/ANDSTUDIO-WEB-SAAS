@@ -147,12 +147,19 @@ class BookingSlotController extends Controller
             });
 
         $now = now();
+        // Jam studio memakai WIB; slot yang jamnya sudah lewat tidak bisa dipesan lagi.
+        $nowJakarta = now('Asia/Jakarta');
         $rows = [];
+        $skippedExisting = 0;
         for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
             $dateStr = $date->toDateString();
             foreach ($packageIds as $packageId) {
                 foreach ($timeRanges as [$start, $end]) {
+                    if (Carbon::parse($dateStr . ' ' . $start, 'Asia/Jakarta')->lte($nowJakarta)) {
+                        continue;
+                    }
                     if ($existing->has($packageId . '|' . $dateStr . '|' . $start)) {
+                        $skippedExisting++;
                         continue;
                     }
                     $rows[] = [
@@ -177,7 +184,20 @@ class BookingSlotController extends Controller
 
         $packageLabel = count($packageIds) > 1 ? count($packageIds) . ' paket' : 'paket terpilih';
 
-        return back()->with('success', "Berhasil membuat $slotsCreated slot jadwal baru untuk $packageLabel!")->withInput();
+        if ($slotsCreated === 0) {
+            $message = $skippedExisting > 0
+                ? "Tidak ada slot baru: $skippedExisting slot sudah ada di rentang ini untuk $packageLabel."
+                : 'Tidak ada slot baru: semua jam di rentang ini sudah lewat.';
+        } else {
+            $message = "Berhasil membuat $slotsCreated slot jadwal baru untuk $packageLabel."
+                . ($skippedExisting > 0 ? " $skippedExisting slot dilewati karena sudah ada." : '');
+        }
+
+        // Tampilkan daftar di bulan tanggal mulai, supaya slot yang baru dibuat langsung terlihat.
+        return redirect()
+            ->route('tenant.booking-slots.index', ['month' => $startDate->format('Y-m')])
+            ->with('success', $message)
+            ->withInput();
     }
     
     // Hapus satu slot jadwal
