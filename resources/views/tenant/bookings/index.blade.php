@@ -51,6 +51,7 @@
  <td class="px-6 py-4">
  <span class="block font-bold text-base-content">{{ $booking->customer_name }}</span>
  <span class="block text-xs text-base-content/60 mt-0.5">{{ $booking->customer_phone }}</span>
+                                    @if($booking->customer_email)<span class="block text-xs text-base-content/60 break-all">{{ $booking->customer_email }}</span>@endif
  <span class="inline-block mt-2 px-2 py-0.5 bg-base-200 text-base-content/70 text-[10px] font-bold rounded">#{{ $booking->booking_code ?? $booking->id }}</span>
  </td>
  
@@ -204,6 +205,7 @@
  <div>
  <span class="block font-bold text-base-content">{{ $booking->customer_name }}</span>
  <span class="block text-xs text-base-content/60 mt-0.5">{{ $booking->customer_phone }}</span>
+                                    @if($booking->customer_email)<span class="block text-xs text-base-content/60 break-all">{{ $booking->customer_email }}</span>@endif
  <span class="inline-block mt-2 px-2 py-0.5 bg-base-200 text-base-content/70 text-[10px] font-bold rounded">#{{ $booking->booking_code ?? $booking->id }}</span>
  </div>
  
