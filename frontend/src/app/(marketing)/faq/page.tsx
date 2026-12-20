@@ -32,7 +32,7 @@ const FAQ_GROUPS = [
     items: [
       {
         q: "Berapa biaya langganan AndStudio?",
-        a: "Ada dua plan. Free gratis selamanya dengan batas 3 paket foto dan 50 booking per bulan. Pro Rp 299.000 per bulan tanpa batas paket dan booking, plus prioritas support. Detailnya ada di halaman Harga.",
+        a: "Ada dua plan. Free gratis selamanya dengan batas 3 paket foto dan 50 booking per bulan. Pro Rp 299.000 per bulan tanpa batas paket, booking, dan akun staf. Detailnya ada di halaman Harga.",
       },
       {
         q: "Apakah ada trial gratis?",

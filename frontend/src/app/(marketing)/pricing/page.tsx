@@ -19,9 +19,9 @@ type Value = string | boolean;
 const FEATURES: { label: string; free: Value; pro: Value }[] = [
   { label: "Jumlah paket foto", free: "3 paket", pro: "Tanpa batas" },
   { label: "Booking per bulan", free: "50 booking", pro: "Tanpa batas" },
+  { label: "Akun staf", free: "1 akun (pemilik)", pro: "Tanpa batas" },
   { label: "Kirim link foto via WA", free: true, pro: true },
   { label: "Laporan keuangan", free: true, pro: true },
-  { label: "Prioritas support", free: false, pro: true },
 ];
 
 const PLANS = [

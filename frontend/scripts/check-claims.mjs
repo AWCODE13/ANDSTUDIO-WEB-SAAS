@@ -37,6 +37,7 @@ const PATTERNS = [
   /onboarding call/i,
   /konversi tinggi/i,
   /warna\/logo/i,
+  /prioritas support/i,
 ];
 
 const EXTS = new Set([".ts", ".tsx", ".js", ".jsx"]);

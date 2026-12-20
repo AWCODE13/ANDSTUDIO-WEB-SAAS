@@ -47,7 +47,7 @@
  @foreach($features as $f)
  <li class="flex items-start gap-2">
  <span class="{{ $f['free'] === true ? 'text-success' : ($f['free'] === false ? 'text-base-content/70' : 'text-base-content/70') }} font-bold">✓</span>
- <span class="text-base-content/70">{{ $f['label'] }} — <strong class="text-base-content">{{ is_bool($f['free']) ? ($f['free'] ? '✓' : '✕') : $f['free'] }}</strong></span>
+ <span class="text-base-content/70">{{ $f['label'] }}: <strong class="text-base-content">{{ is_bool($f['free']) ? ($f['free'] ? '✓' : '✕') : $f['free'] }}</strong></span>
  </li>
  @endforeach
  </ul>
@@ -68,7 +68,7 @@
  @foreach($features as $f)
  <li class="flex items-start gap-2">
  <span class="text-success font-bold">✓</span>
- <span class="text-base-content/70">{{ $f['label'] }} — <strong class="text-base-content">{{ is_bool($f['pro']) ? ($f['pro'] ? '✓' : '✕') : $f['pro'] }}</strong></span>
+ <span class="text-base-content/70">{{ $f['label'] }}: <strong class="text-base-content">{{ is_bool($f['pro']) ? ($f['pro'] ? '✓' : '✕') : $f['pro'] }}</strong></span>
  </li>
  @endforeach
  </ul>
