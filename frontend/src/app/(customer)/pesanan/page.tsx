@@ -126,7 +126,8 @@ export default function PesananPage() {
               name="query"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Contoh: FS-ABCD-2110"
+              placeholder="Kode, email, atau nomor WA"
+              aria-describedby="order-query-hint"
               maxLength={100}
               required
               className="pl-10"
@@ -136,6 +137,9 @@ export default function PesananPage() {
             {loading ? "Mencari…" : "Cari pesanan"}
           </Button>
         </form>
+        <p id="order-query-hint" className="mt-2 text-xs text-muted">
+          Contoh: <span className="font-mono">FS-ABCD-141226</span>, nama@contoh.com, atau <span className="whitespace-nowrap">0812 3456 7890</span>
+        </p>
 
         {error && (
           <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 p-3 text-sm text-danger">
