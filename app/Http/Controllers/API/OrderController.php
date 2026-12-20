@@ -30,10 +30,13 @@ class OrderController extends Controller
         ]);
 
         // Catatan: $request->query adalah InputBag, gunakan input() untuk ambil nilainya
-        $query = $request->input('query');
+        $query = trim((string) $request->input('query'));
+
+        // Kode di pesan WhatsApp dan admin ditulis "*#FS-XXXX*"; buang tanda baca itu.
+        $code = strtoupper(trim($query, " \t*#"));
 
         // 1. Exact match kode booking (unik, 1 hasil)
-        $byCode = Booking::withoutGlobalScopes()->with(['package', 'tenant', 'review'])->where('booking_code', $query)->first();
+        $byCode = Booking::withoutGlobalScopes()->with(['package', 'tenant', 'review'])->where('booking_code', $code)->first();
 
         if ($byCode) {
             return response()->json([
@@ -51,6 +54,15 @@ class OrderController extends Controller
             ->where(function ($q) use ($query) {
                 $q->where('customer_email', $query)
                     ->orWhere('customer_phone', $query);
+
+                // Nomor WA bisa ditulis "0812 3456 7890", "081234567890", atau "+62 812-...".
+                $phones = $this->phoneVariants($query);
+                if ($phones !== []) {
+                    $q->orWhereIn(
+                        DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '+', ''), '.', '')"),
+                        $phones
+                    );
+                }
             })
             ->orderByDesc('created_at')
             ->limit(10)
@@ -70,6 +82,29 @@ class OrderController extends Controller
                 'orders'       => $bookings->map(fn ($b) => $b->summary())->values(),
             ],
         ]);
+    }
+
+    /**
+     * Bentuk 08xx dan 628xx dari isian yang berupa nomor telepon, atau [] kalau bukan nomor.
+     *
+     * @return list<string>
+     */
+    private function phoneVariants(string $input): array
+    {
+        if (! preg_match('/^[\d\s+().-]+$/', $input)) {
+            return [];
+        }
+
+        $digits = preg_replace('/\D/', '', $input);
+        if (str_starts_with($digits, '62')) {
+            $digits = '0'.substr($digits, 2);
+        }
+
+        if (strlen($digits) < 9 || ! str_starts_with($digits, '0')) {
+            return [];
+        }
+
+        return [$digits, '62'.substr($digits, 1)];
     }
 
     /**

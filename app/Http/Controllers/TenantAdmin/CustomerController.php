@@ -24,10 +24,14 @@ class CustomerController extends Controller
             ->latest('booking_date');
 
         if ($search) {
-            $query->where(function ($w) use ($search) {
+            // Kode pesanan sering disalin dari WhatsApp/admin dalam bentuk "#FS-XXXX".
+            $code = strtoupper(trim($search, " \t*#"));
+
+            $query->where(function ($w) use ($search, $code) {
                 $w->where('customer_name', 'like', "%{$search}%")
                   ->orWhere('customer_phone', 'like', "%{$search}%")
-                  ->orWhere('customer_email', 'like', "%{$search}%");
+                  ->orWhere('customer_email', 'like', "%{$search}%")
+                  ->orWhere('booking_code', $code);
             });
         }
 

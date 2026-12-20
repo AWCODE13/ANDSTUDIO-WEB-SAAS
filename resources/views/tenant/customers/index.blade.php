@@ -12,7 +12,7 @@
         <form method="GET" action="{{ route('tenant.customers.index') }}" class="flex items-center gap-2">
             <div class="relative">
                 <input type="text" name="q" value="{{ $search ?? '' }}"
-                    placeholder="Cari nama, WA, email..."
+                    placeholder="Cari nama, WA, email, kode pesanan..."
                     class="w-64 sm:w-72 px-3 py-2 pl-9 bg-white border border-gray-300 dark:bg-white/5 dark:border-white/20 dark:text-white text-gray-900 focus:ring-emerald-500 rounded-xl outline-none text-sm">
                 <svg class="w-4 h-4 text-base-content/50 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
